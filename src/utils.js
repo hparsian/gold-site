@@ -1,32 +1,23 @@
 // تبدیل اعداد انگلیسی به فارسی
-export const toPersian = (value) => {
-  if (value === null || value === undefined) return value;
-
+export const toPersian = (num) => {
+  if (typeof num !== 'number') return num;
+  
   const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-
-  return String(value).replace(/\d/g, (digit) => persianDigits[digit]);
+  return String(num).replace(/\d/g, (digit) => persianDigits[digit]);
 };
 
-
-// تبدیل قیمت با جداکننده هزار + اعداد فارسی
+// تبدیل اعداد با جدا کننده هزار + فارسی
 export const formatPrice = (num) => {
-  if (num === null || num === undefined || num === '') {
-    return '-';
-  }
-
-  const number = Number(num);
-
-  if (Number.isNaN(number)) {
-    return '-';
-  }
-
-  return number.toLocaleString('fa-IR', {
+  if (!num && num !== 0) return '-';
+  
+  const formatted = Number(num).toLocaleString('fa-IR', {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 2
   });
+  
+  return formatted;
 };
 
-<<<<<<< HEAD
 // تاریخ شمسی
 // پیاده‌سازی صحیح تبدیل میلادی به شمسی (بر پایه الگوریتم استاندارد jalaali)
 const div = (a, b) => Math.trunc(a / b);
@@ -102,38 +93,10 @@ export const toJalali = (date = new Date()) => {
   jd = mod(k, 30) + 1;
 
   return { year: jy, month: jm, day: jd };
-=======
-
-// تبدیل تاریخ میلادی به تاریخ شمسی
-export const toJalali = (date = new Date()) => {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  const formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-
-  const parts = formatter.formatToParts(date);
-
-  const result = {};
-
-  parts.forEach((part) => {
-    if (part.type === 'year') result.year = Number(part.value.replace(/\D/g, ''));
-    if (part.type === 'month') result.month = Number(part.value.replace(/\D/g, ''));
-    if (part.type === 'day') result.day = Number(part.value.replace(/\D/g, ''));
-  });
-
-  return result;
->>>>>>> 53ec1f711143b7d20eba899fc4b0bd1d9775190c
 };
-
 
 // فرمت تاریخ شمسی
 export const formatJalaliDate = (date = new Date()) => {
-<<<<<<< HEAD
   const jalali = toJalali(date);
   const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
   const days = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
@@ -143,62 +106,13 @@ export const formatJalaliDate = (date = new Date()) => {
   const formatted = `${dayName} ${toPersian(jalali.day)} ${monthName} ${toPersian(jalali.year)}`;
   
   return formatted;
-=======
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return '-';
-  }
-
-  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
->>>>>>> 53ec1f711143b7d20eba899fc4b0bd1d9775190c
 };
 
-
-// فرمت کوتاه تاریخ شمسی
-export const formatJalaliShortDate = (date = new Date()) => {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return '-';
-  }
-
-  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-};
-
-
-// فرمت ساعت فارسی
+// فرمت ساعت
 export const formatTime = (date = new Date()) => {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return '-';
-  }
-
-  return new Intl.DateTimeFormat('fa-IR', {
+  return date.toLocaleTimeString('fa-IR', {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(date);
-};
-
-
-// تاریخ و ساعت کامل شمسی
-export const formatJalaliDateTime = (date = new Date()) => {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return '-';
-  }
-
-  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
+    second: '2-digit'
+  });
 };

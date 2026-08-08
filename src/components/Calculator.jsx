@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice, toPersian } from '../utils'
+import { formatPrice } from '../utils'
 
 export default function Calculator({ metals, currencies }) {
   const [calculationType, setCalculationType] = useState('gold-gram');
@@ -45,9 +45,9 @@ export default function Calculator({ metals, currencies }) {
           value: parseFloat(amount) * goldPricePerOunce,
           unit: baseCurrency
         };
-      } else if (calculationType === 'gold-karat') {
+      } else if (calculationType.startsWith('gold-') && calculationType !== 'gold-gram' && calculationType !== 'gold-ounce') {
         // کارات
-        const karat = calculationType.split('-')[2];
+        const karat = calculationType.split('-')[1];
         const purity = karats[karat] || 0.99;
         const purityPercent = Math.round(purity * 100);
         

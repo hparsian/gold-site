@@ -14,7 +14,9 @@ const mockRates = {
   'XPT_USD': 1050,  // پلاتین (اونس)
   'XPD_USD': 950,   // پالادیوم (اونس)
   'BTC_USD': 65000,
-  'ETH_USD': 3200
+  'ETH_USD': 3200,
+  'EUR_USD': 0.92,
+  'GBP_USD': 1.27
 };
 
 // دریافت قیمت‌های فیزیکی
@@ -62,9 +64,9 @@ export const getCurrencyRates = async (baseCurrency = 'USD') => {
     if (!API_KEY) {
       return {
         USD: 1,
-        EUR: mockRates['EUR_USD'] || 0.92,
-        GBP: mockRates['GBP_USD'] || 1.27,
-        IRR: mockRates['USD_IRR'] ? 1 / mockRates['USD_IRR'] : 0.0000238,
+        EUR: mockRates['EUR_USD'],
+        GBP: mockRates['GBP_USD'],
+        IRR: mockRates['USD_IRR'] || 42000,
         baseCurrency,
         timestamp: new Date().toISOString(),
         source: 'mock'
@@ -124,18 +126,43 @@ export const getCryptoPrices = async (baseCurrency = 'USD') => {
   }
 };
 
+// دریافت قیمت سکه و طلای داخلی (از طریق تابع سرورلس خودمان، به‌دلیل CORS)
+export const getCoinPrices = async () => {
+  try {
+    const response = await fetch('/api/coins');
+    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('خطا در دریافت قیمت سکه:', error);
+    return {
+      items: [
+        { key: 'emami', name: 'سکه امامی', price: 385000000, unit: 'تومان' },
+        { key: 'azadi', name: 'سکه بهار آزادی', price: 370000000, unit: 'تومان' },
+        { key: 'half', name: 'نیم سکه', price: 195000000, unit: 'تومان' },
+        { key: 'quarter', name: 'ربع سکه', price: 110000000, unit: 'تومان' },
+        { key: 'gerami', name: 'سکه گرمی', price: 45000000, unit: 'تومان' },
+        { key: 'gold18', name: 'طلای ۱۸ عیار (گرم)', price: 6800000, unit: 'تومان' },
+      ],
+      source: 'mock',
+      timestamp: new Date().toISOString(),
+    };
+  }
+};
+
 // دریافت همه‌ی نرخ‌ها
 export const getAllRates = async () => {
-  const [metals, currencies, crypto] = await Promise.all([
+  const [metals, currencies, crypto, coins] = await Promise.all([
     getMetalPrices('USD'),
     getCurrencyRates('USD'),
-    getCryptoPrices('USD')
+    getCryptoPrices('USD'),
+    getCoinPrices(),
   ]);
 
   return {
     metals,
     currencies,
     crypto,
+    coins,
     timestamp: new Date().toISOString()
   };
 };

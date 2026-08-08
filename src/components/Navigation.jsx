@@ -1,8 +1,7 @@
 export default function Navigation({ currentPage, setCurrentPage }) {
   const navItems = [
     { id: 'home', label: '🏠 صفحه‌اصلی' },
-    { id: 'calculator', label: '🧮 محاسبه‌گر' },
-    { id: 'about', label: 'ℹ️ درباره' }
+    { id: 'calculator', label: '🧮 محاسبه‌گر' }
   ];
 
   return (

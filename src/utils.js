@@ -19,67 +19,87 @@ export const formatPrice = (num) => {
 };
 
 // تاریخ شمسی
+// پیاده‌سازی صحیح تبدیل میلادی به شمسی (بر پایه الگوریتم استاندارد jalaali)
+const div = (a, b) => Math.trunc(a / b);
+const mod = (a, b) => a - Math.trunc(a / b) * b;
+
+const g2d = (gy, gm, gd) => {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+    + div(153 * mod(gm + 9, 12) + 2, 5)
+    + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+};
+
+const jalCal = (jy) => {
+  const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+  const bl = breaks.length;
+  const gy = jy + 621;
+  let leapJ = -14;
+  let jp = breaks[0];
+  let jm, jump, n, leap;
+
+  for (let i = 1; i < bl; i += 1) {
+    jm = breaks[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+
+  if (jump - n < 6) n = n - jump + div(jump, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+
+  return { leap, march };
+};
+
+const d2gYear = (jdn) => {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gm = mod(div(i, 153), 12) + 1;
+  return div(j, 1461) - 100100 + div(8 - gm, 6);
+};
+
 export const toJalali = (date = new Date()) => {
-  const g_d_n = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-  
-  let gy = date.getFullYear() - 1600;
-  let gm = date.getMonth();
-  let gd = date.getDate();
+  const jdn = g2d(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  const gy = d2gYear(jdn);
+  const r = jalCal(gy - 621);
+  const jdn1f = g2d(gy, 3, r.march);
+  let jy = gy - 621;
+  let k = jdn - jdn1f;
+  let jm, jd;
 
-  let g_day_no = 365 * gy + ((gy + 3) / 4 | 0) - ((gy + 99) / 100 | 0) + ((gy + 399) / 400 | 0) + gd + g_d_n[gm];
-
-  let j_y = -1595 + 33 * (400 * (g_day_no / 146097 | 0)) + 4 * ((g_day_no % 146097) / 36524 | 0);
-
-  g_day_no %= 36524;
-
-  if (g_day_no >= 366) {
-    j_y += 33 * ((g_day_no - 1) / 36524 | 0);
-    g_day_no = (g_day_no - 1) % 36524;
-  }
-
-  j_y += 4 * ((g_day_no / 1461) | 0);
-  g_day_no %= 1461;
-
-  if (g_day_no >= 366) {
-    j_y += ((g_day_no - 1) / 365) | 0;
-    g_day_no = (g_day_no - 1) % 365;
-  }
-
-  let j_d = g_day_no + 1;
-
-  let leap = ((j_y + 1595) % 33 % 4 === 0 && ((j_y + 1595) % 33 % 100 !== 0 || (j_y + 1595) % 33 % 400 === 0)) ? 1 : 0;
-  
-  let sal_a = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336, 366];
-  
-  let j_m = 0;
-  for (let i = 0; i <= 12; i++) {
-    v = sal_a[i] + (i > 6 ? 30 : 31) * (i - 1);
-    if (i > 6 && leap) v += 1;
-    if (j_d <= v) {
-      j_m = i;
-      break;
+  if (k >= 0) {
+    if (k <= 185) {
+      jm = 1 + div(k, 31);
+      jd = mod(k, 31) + 1;
+      return { year: jy, month: jm, day: jd };
     }
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
   }
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
 
-  if (j_m === 0) j_m = 1;
-
-  j_d = j_d - sal_a[j_m - 1];
-  
-  if (j_m > 6) j_d -= (j_m - 7) * 30 + 6 + leap;
-  else j_d -= (j_m - 1) * 31;
-
-  return {
-    year: j_y + 1595,
-    month: j_m,
-    day: Math.floor(j_d)
-  };
+  return { year: jy, month: jm, day: jd };
 };
 
 // فرمت تاریخ شمسی
 export const formatJalaliDate = (date = new Date()) => {
   const jalali = toJalali(date);
   const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
-  const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+  const days = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
   
   const dayName = days[date.getDay()];
   const monthName = months[jalali.month - 1];

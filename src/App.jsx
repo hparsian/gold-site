@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getAllRates } from './api/rates'
-import { formatPrice, formatJalaliDate, formatTime, toPersian } from './utils'
+import { formatJalaliDate, formatTime, toPersian } from './utils'
 import PriceBoard from './components/PriceBoard'
 import Calculator from './components/Calculator'
 import Navigation from './components/Navigation'
@@ -72,6 +72,7 @@ export default function App() {
                 metals={rates.metals}
                 currencies={rates.currencies}
                 crypto={rates.crypto}
+                coins={rates.coins}
               />
             )}
           </div>
@@ -90,33 +91,6 @@ export default function App() {
           </div>
         )}
 
-        {/* صفحه درباره */}
-        {currentPage === 'about' && (
-          <div>
-            <h1>درباره ما</h1>
-            <div className="card">
-              <h3>هدف این سایت</h3>
-              <p>
-                این سایت به عنوان یک مرجع معتبر برای قیمت‌های لحظه‌ای طلا، فلزات گرانبها، ارزها و دارایی‌های دیجیتال طراحی شده است. 
-              </p>
-              <p>
-                ما اطلاعات خود را از منابع معتبر بین‌المللی جمع‌آوری می‌کنیم و آن‌ها را با کمترین تأخیر برای شما نمایش می‌دهیم.
-              </p>
-
-              <h3 style={{ marginTop: '2rem' }}>منابع داده</h3>
-              <ul style={{ marginRight: '2rem' }}>
-                <li>CurrencyFreaks - برای ارزها و فلزات</li>
-                <li>بازارهای جهانی - برای اطلاعات لحظه‌ای</li>
-              </ul>
-
-              <h3 style={{ marginTop: '2rem' }}>سلب مسئولیت</h3>
-              <p>
-                این سایت صرفاً برای اطلاع‌رسانی است. قیمت‌های نمایش‌داده‌شده ممکن است با تأخیر به‌روزرسانی شوند. 
-                برای تصمیمات مالی مهم، لطفاً با منابع رسمی تماس بگیرید.
-              </p>
-            </div>
-          </div>
-        )}
       </main>
 
       <footer>

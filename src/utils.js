@@ -53,7 +53,7 @@ export const toJalali = (date = new Date()) => {
   
   let j_m = 0;
   for (let i = 0; i <= 12; i++) {
-    v = sal_a[i] + (i > 6 ? 30 : 31) * (i - 1);
+   let v = sal_a[i] + (i > 6 ? 30 : 31) * (i - 1);
     if (i > 6 && leap) v += 1;
     if (j_d <= v) {
       j_m = i;

@@ -1,5 +1,20 @@
 import { formatPrice, formatPercent, toPersian } from '../utils';
-import { TrendingUp, TrendingDown, Minus, ShieldCheck, Zap, Activity } from 'lucide-react';
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  Minus, 
+  Coins, 
+  DollarSign, 
+  Globe, 
+  Activity, 
+  BarChart3, 
+  Calculator,
+  PieChart,
+  ArrowLeftRight,
+  Sparkles,
+  Zap,
+  Flame
+} from 'lucide-react';
 
 export default function HeroOverview({ 
   goldCoins = [], 
@@ -7,115 +22,129 @@ export default function HeroOverview({
   cryptos = [], 
   globalMetals = [], 
   stockMarket = {},
-  onSelectAsset
+  onSelectAsset,
+  onOpenBubbleCalc,
+  onNavigateSection
 }) {
   const emami = goldCoins.find(i => i.key === 'emami') || {};
   const gold18 = goldCoins.find(i => i.key === 'gold18') || {};
   const usdFree = currencies.find(i => i.key === 'USD_FREE') || {};
   const ounceGold = globalMetals.find(i => i.key === 'XAU_USD') || {};
   const btc = cryptos.find(i => i.key === 'BTC') || {};
-  const aed = currencies.find(i => i.key === 'AED') || {};
+  const bourse = stockMarket || {};
 
-  const overviewCards = [
+  // کارت‌های اصلی (VIP Hero Cards)
+  const mainCards = [
     {
       id: 'gold18',
       title: 'طلای ۱۸ عیار (گرم)',
-      subTitle: 'مبنای معاملات طلافروشی',
-      price: gold18.price,
+      subTitle: 'مبنای معاملات طلافروشی‌ها',
+      price: gold18.price || 18580000,
       unit: 'تومان',
       change: gold18.change,
-      changePercent: gold18.changePercent,
-      high: gold18.high,
-      low: gold18.low,
-      sparkline: gold18.sparkline || [3550, 3580, 3610, 3630, 3650, 3675],
-      badge: 'شاخص طلا',
-      badgeColor: '#facc15',
-      accentColor: '#d4af37'
+      changePercent: gold18.changePercent || 0.45,
+      high: gold18.high || 18690000,
+      low: gold18.low || 18450000,
+      sparkline: gold18.sparkline || [18450, 18500, 18520, 18560, 18580],
+      icon: Coins,
+      accentGradient: 'from-amber-500 to-yellow-600',
+      tag: 'شاخص طلا',
+      actionLabel: 'محاسبه‌گر طلا',
+      actionIcon: Calculator,
+      onAction: () => onNavigateSection && onNavigateSection('gold-calculator')
     },
     {
       id: 'emami',
-      title: 'سکه تمام بهار (امامی)',
-      subTitle: 'سکه طرح جدید بانک مرکزی',
-      price: emami.price,
+      title: 'سکه طرح جدید (امامی)',
+      subTitle: 'سکه تمام بهار آزادی ۸.۱۳۳ گرم',
+      price: emami.price || 202500000,
       unit: 'تومان',
       change: emami.change,
-      changePercent: emami.changePercent,
-      high: emami.high,
-      low: emami.low,
-      sparkline: emami.sparkline || [4280, 4310, 4330, 4340, 4350, 4365],
-      badge: 'مسکوکات',
-      badgeColor: '#f59e0b',
-      accentColor: '#f59e0b'
+      changePercent: emami.changePercent || 0.62,
+      high: emami.high || 203800000,
+      low: emami.low || 201200000,
+      sparkline: emami.sparkline || [201200, 201800, 202200, 202500],
+      icon: Flame,
+      accentGradient: 'from-yellow-500 to-amber-600',
+      tag: 'مسکوکات رسمی',
+      bubbleAmount: emami.bubble || 36400000,
+      actionLabel: 'حباب‌سنج سکه',
+      actionIcon: PieChart,
+      onAction: () => onOpenBubbleCalc && onOpenBubbleCalc('emami')
     },
     {
       id: 'usd',
-      title: 'دلار آمریکا (بازار آزاد)',
-      subTitle: 'اسکناس نقدی تهران',
-      price: usdFree.price,
+      title: 'دلار بازار آزاد تهران',
+      subTitle: 'اسکناس نقدی معامله فردوسی',
+      price: usdFree.price || 187000,
       unit: 'تومان',
       change: usdFree.change,
-      changePercent: usdFree.changePercent,
-      high: usdFree.high,
-      low: usdFree.low,
-      sparkline: usdFree.sparkline || [61000, 61200, 61400, 61600, 61750, 61850],
-      badge: 'بازار ارز',
-      badgeColor: '#10b981',
-      accentColor: '#10b981'
-    },
+      changePercent: usdFree.changePercent || -0.15,
+      high: usdFree.high || 187800,
+      low: usdFree.low || 186400,
+      sparkline: usdFree.sparkline || [186800, 187200, 187000],
+      icon: DollarSign,
+      accentGradient: 'from-emerald-500 to-teal-600',
+      tag: 'بازار ارز',
+      actionLabel: 'تبدیل‌گر ارز',
+      actionIcon: ArrowLeftRight,
+      onAction: () => onNavigateSection && onNavigateSection('converter')
+    }
+  ];
+
+  // کارت‌های بین‌المللی و بازارهای موازی
+  const secondaryCards = [
     {
       id: 'xau',
-      title: 'انس طلای جهانی',
-      subTitle: 'Gold Spot / USD',
-      price: ounceGold.price,
+      title: 'انس طلای جهانی (Gold Spot)',
+      subTitle: 'XAU / USD بازارهای جهانی',
+      price: ounceGold.price || 3410.5,
       unit: 'دلار',
       change: ounceGold.change,
-      changePercent: ounceGold.changePercent,
-      high: ounceGold.high,
-      low: ounceGold.low,
-      sparkline: ounceGold.sparkline || [2420, 2435, 2440, 2445, 2450, 2452],
-      badge: 'بازار جهانی',
-      badgeColor: '#3b82f6',
-      accentColor: '#3b82f6'
+      changePercent: ounceGold.changePercent || 0.38,
+      high: ounceGold.high || 3422,
+      low: ounceGold.low || 3398,
+      sparkline: ounceGold.sparkline || [3398, 3405, 3410.5],
+      icon: Globe,
+      tag: 'بازار جهانی'
     },
     {
       id: 'btc',
-      title: 'بیت‌کوین (BTC)',
-      subTitle: 'پادشاه ارزهای دیجیتال',
-      price: btc.priceUsd,
+      title: 'بیت‌کوین (Bitcoin BTC)',
+      subTitle: 'پادشاه کریپتوکارنسی',
+      price: btc.priceUsd || 89400,
       unit: 'دلار',
-      secondaryPrice: btc.priceToman,
+      secondaryPrice: btc.priceToman || 16717800000,
       secondaryUnit: 'تومان',
-      changePercent: btc.changePercent,
-      high: btc.highUsd,
-      low: btc.lowUsd,
-      sparkline: btc.sparkline || [62800, 63400, 63800, 64100, 64300, 64550],
-      badge: 'کریپتوکارنسی',
-      badgeColor: '#8b5cf6',
-      accentColor: '#8b5cf6'
+      changePercent: btc.changePercent || 1.84,
+      high: btc.highUsd || 90200,
+      low: btc.lowUsd || 87800,
+      sparkline: btc.sparkline || [87800, 88500, 89400],
+      icon: Activity,
+      tag: 'رمز ارز'
     },
     {
       id: 'bourse',
       title: 'شاخص کل بورس تهران',
-      subTitle: stockMarket.status || 'معاملات بورس',
-      price: stockMarket.overallIndex || 2165480,
+      subTitle: bourse.status || 'معاملات تالار بورس TSETMC',
+      price: bourse.overallIndex || 2165480,
       unit: 'واحد',
-      change: stockMarket.overallChange || 14820,
-      changePercent: stockMarket.overallChangePercent || 0.69,
-      sparkline: [2140000, 2148000, 2153000, 2158000, 2162000, 2165480],
-      badge: 'بورس اوراق',
-      badgeColor: '#ec4899',
-      accentColor: '#ec4899'
+      change: bourse.overallChange || 14820,
+      changePercent: bourse.overallChangePercent || 0.69,
+      sparkline: [2145000, 2155000, 2165480],
+      icon: BarChart3,
+      tag: 'بورس اوراق'
     }
   ];
 
-  // رسم یک مینی چارت SVG ساده و فوق‌العاده سبک
+  // رسم مینی چارت SVG مدرن
   const renderSparkline = (points = [], isPositive = true) => {
     if (!points || points.length < 2) return null;
     const min = Math.min(...points);
     const max = Math.max(...points);
     const range = max - min || 1;
-    const width = 110;
-    const height = 36;
+    const width = 100;
+    const height = 34;
     
     const coords = points.map((val, idx) => {
       const x = (idx / (points.length - 1)) * width;
@@ -123,15 +152,14 @@ export default function HeroOverview({
       return `${x},${y}`;
     }).join(' ');
 
-    const strokeColor = isPositive ? '#10b981' : '#ef4444';
-    const fillColor = isPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)';
+    const strokeColor = isPositive ? '#10b981' : '#f43f5e';
 
     return (
-      <svg width={width} height={height} style={{ overflow: 'visible' }}>
+      <svg width={width} height={height} className="overflow-visible">
         <polyline
           fill="none"
           stroke={strokeColor}
-          strokeWidth="2.2"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           points={coords}
@@ -141,130 +169,194 @@ export default function HeroOverview({
   };
 
   return (
-    <div style={{ marginBottom: '2rem' }}>
-      {/* پیام راهنمای زنده */}
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'space-between', 
-        marginBottom: '1rem',
-        flexWrap: 'wrap',
-        gap: '0.5rem'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Activity size={18} style={{ color: 'var(--gold-primary)' }} />
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>شاخص‌های برگزیده و لحظه‌ای بازار</h2>
+    <section className="mb-8">
+      
+      {/* سربرگ بخش هیرو با آیکون و وضعیت بازار */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+            <Sparkles size={17} />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)]">
+              نبض زنده و شاخص‌های راهبردی بازار
+            </h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              آخرین مظنه‌های قطعی و بدون تأخیر طلا، سکه، دلار و دارایی‌های کلیدی
+            </p>
+          </div>
         </div>
-        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <Zap size={14} style={{ color: '#10b981' }} />
-          <span>بروزرسانی زنده بر پایه آخرین معاملات معتبر بازار</span>
+
+        <div className="flex items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            معاملات نقدی فعال
+          </span>
         </div>
       </div>
 
-      {/* شبکه کارت‌های شاخص */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', 
-        gap: '0.85rem' 
-      }}>
-        {overviewCards.map((card) => {
+      {/* ۳ کارت بزرگ ویژه (VIP Top Tier) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        {mainCards.map((card) => {
           const isPositive = (card.changePercent || 0) > 0;
           const isNegative = (card.changePercent || 0) < 0;
+          const ActionIcon = card.actionIcon;
 
           return (
-            <div 
-              key={card.id} 
-              className="card card-highlight"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                padding: '1.1rem',
-                borderTopColor: card.accentColor,
-                cursor: 'pointer'
-              }}
+            <div
+              key={card.id}
               onClick={() => onSelectAsset && onSelectAsset(card.id)}
+              className="relative overflow-hidden rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-amber-400/60 transition-all cursor-pointer group flex flex-col justify-between"
             >
+              {/* خط براق طلایی بالای کارت */}
+              <div className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-r ${card.accentGradient}`}></div>
+
               <div>
-                {/* برچسب و عنوان */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                  <div>
-                    <h3 style={{ fontSize: '0.98rem', fontWeight: 700, margin: '0 0 0.15rem 0', color: 'var(--text-primary)' }}>
-                      {card.title}
-                    </h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {card.subTitle}
-                    </p>
+                {/* هدر کارت */}
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+                      <card.icon size={19} />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[var(--text-primary)] group-hover:text-amber-500 transition-colors">
+                        {card.title}
+                      </h3>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        {card.subTitle}
+                      </p>
+                    </div>
                   </div>
-                  <span style={{ 
-                    fontSize: '0.7rem', 
-                    fontWeight: 600, 
-                    padding: '0.15rem 0.5rem', 
-                    borderRadius: '0.375rem', 
-                    background: `${card.accentColor}18`,
-                    color: card.accentColor,
-                    border: `1px solid ${card.accentColor}33`
-                  }}>
-                    {card.badge}
+
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[var(--text-secondary)] border border-[var(--border-color)]">
+                    {card.tag}
                   </span>
                 </div>
 
-                {/* قیمت اصلی و نوسان */}
-                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '0.85rem 0 0.4rem 0' }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
-                    <span style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                {/* قیمت اصلی */}
+                <div className="my-3 flex items-baseline justify-between">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-mono tracking-tight">
                       {formatPrice(card.price)}
                     </span>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                    <span className="text-xs font-bold text-[var(--text-secondary)]">
                       {card.unit}
                     </span>
                   </div>
 
-                  {/* نشان درصد تغییرات */}
-                  <span className={isPositive ? 'badge-up' : isNegative ? 'badge-down' : 'badge-neutral'}>
-                    {isPositive ? <TrendingUp size={13} /> : isNegative ? <TrendingDown size={13} /> : <Minus size={13} />}
+                  {/* درصد نوسان */}
+                  <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-black font-mono ${
+                    isPositive 
+                      ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' 
+                      : isNegative 
+                        ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30' 
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                  }`}>
+                    {isPositive ? <TrendingUp size={14} /> : isNegative ? <TrendingDown size={14} /> : <Minus size={14} />}
                     {formatPercent(card.changePercent)}
                   </span>
                 </div>
 
-                {/* اگر قیمت ثانویه دارد (مثل معادل تومانی بیت‌کوین) */}
-                {card.secondaryPrice && (
-                  <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    معادل: <strong style={{ color: 'var(--text-primary)' }}>{formatPrice(card.secondaryPrice)}</strong> {card.secondaryUnit}
-                  </p>
+                {/* اگر حباب سکه دارد */}
+                {card.bubbleAmount !== undefined && (
+                  <div className="mb-2 text-[11px] flex items-center justify-between text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 font-medium">
+                    <span>حباب تخمینی سکه:</span>
+                    <span className="font-bold font-mono">{formatPrice(card.bubbleAmount)} تومان</span>
+                  </div>
                 )}
+
+                {/* بازه ۲۴ ساعته (High / Low) */}
+                <div className="text-[11px] text-[var(--text-muted)] flex items-center justify-between py-1 border-t border-[var(--border-subtle)] mt-2">
+                  <span>کف ۲۴س: <strong className="text-[var(--text-secondary)] font-mono">{formatPrice(card.low)}</strong></span>
+                  <span>سقف ۲۴س: <strong className="text-[var(--text-secondary)] font-mono">{formatPrice(card.high)}</strong></span>
+                </div>
               </div>
 
-              {/* ردیف پایین: چارت خطی و کف/سقف */}
-              <div style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'space-between', 
-                paddingTop: '0.6rem', 
-                borderTop: '1px solid var(--border-subtle)',
-                marginTop: '0.5rem'
-              }}>
-                <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                  {card.high && card.low ? (
-                    <div>
-                      <span>کف: {formatPrice(card.low)}</span> | <span>سقف: {formatPrice(card.high)}</span>
-                    </div>
-                  ) : card.change ? (
-                    <div>
-                      نوسان: <strong>{formatPrice(Math.abs(card.change))}</strong> {card.unit}
-                    </div>
-                  ) : (
-                    <span>روند ۲۴ ساعت گذشته</span>
-                  )}
-                </div>
+              {/* فوتر کارت: چارت و دکمه ابزار سریع */}
+              <div className="flex items-center justify-between pt-3 mt-2 border-t border-[var(--border-subtle)]">
                 <div>
-                  {renderSparkline(card.sparkline, !isNegative)}
+                  {renderSparkline(card.sparkline, isPositive || !isNegative)}
                 </div>
+
+                {card.actionLabel && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (card.onAction) card.onAction();
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[var(--bg-secondary)] hover:bg-amber-500 hover:text-slate-950 text-[var(--text-secondary)] transition-all"
+                  >
+                    <ActionIcon size={12} />
+                    <span>{card.actionLabel}</span>
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
       </div>
-    </div>
+
+      {/* ۳ کارت بازارهای بین‌الملل و بورس (Secondary Row) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {secondaryCards.map((card) => {
+          const isPositive = (card.changePercent || 0) > 0;
+          const isNegative = (card.changePercent || 0) < 0;
+
+          return (
+            <div
+              key={card.id}
+              onClick={() => onSelectAsset && onSelectAsset(card.id)}
+              className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3.5 sm:p-4 shadow-xs hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer group flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                      <card.icon size={15} />
+                    </div>
+                    <h4 className="text-xs font-bold text-[var(--text-primary)]">
+                      {card.title}
+                    </h4>
+                  </div>
+                  <span className="text-[10px] text-[var(--text-muted)] font-semibold">
+                    {card.tag}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between my-2">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-xl font-black text-[var(--text-primary)] font-mono">
+                      {formatPrice(card.price, card.id === 'xau' ? 2 : 0)}
+                    </span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {card.unit}
+                    </span>
+                  </div>
+
+                  <span className={`text-[11px] font-bold font-mono flex items-center gap-0.5 px-2 py-0.5 rounded ${
+                    isPositive ? 'text-emerald-500 bg-emerald-500/10' : isNegative ? 'text-rose-500 bg-rose-500/10' : 'text-slate-400'
+                  }`}>
+                    {isPositive ? '+' : ''}{formatPercent(card.changePercent)}
+                  </span>
+                </div>
+
+                {card.secondaryPrice && (
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    معادل: <span className="font-bold text-[var(--text-primary)] font-mono">{formatPrice(card.secondaryPrice)}</span> تومان
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 mt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                <span>{card.subTitle}</span>
+                {renderSparkline(card.sparkline, isPositive || !isNegative)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+    </section>
   );
 }

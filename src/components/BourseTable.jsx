@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { 
   TrendingUp, 
   TrendingDown, 
+  Minus,
   Search, 
   Activity, 
   BarChart3, 
@@ -13,13 +14,16 @@ import {
   Clock, 
   Info,
   Building2,
-  Coins
+  Coins,
+  LayoutGrid,
+  Table as TableIcon
 } from 'lucide-react';
 import { formatPrice, toPersian, formatNumber } from '../utils';
 
 export default function BourseTable({ stockMarket = {} }) {
-  const [filterType, setFilterType] = useState('all'); // all, index_heavy, leveraged
+  const [filterType, setFilterType] = useState('all'); // all, positive, negative, leveraged
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
 
   const symbols = stockMarket.symbols || [];
   const indexTotal = stockMarket.totalIndex || 2185420;
@@ -29,10 +33,6 @@ export default function BourseTable({ stockMarket = {} }) {
   const equalIndex = stockMarket.equalWeightedIndex || 712340;
   const equalIndexChange = stockMarket.equalWeightedChange || 3240;
   const equalIndexPercent = stockMarket.equalWeightedPercent || 0.46;
-
-  const faraIndex = stockMarket.faraBourseIndex || 22150;
-  const faraIndexChange = stockMarket.faraBourseChange || 110;
-  const faraIndexPercent = stockMarket.faraBoursePercent || 0.50;
 
   const tradeValue = stockMarket.tradeValueToman || 4850000000000;
   const realMoney = stockMarket.realMoneyFlowToman || 185000000000;
@@ -49,159 +49,125 @@ export default function BourseTable({ stockMarket = {} }) {
   });
 
   return (
-    <div id="bourse-market-section" className="market-card" style={{ marginBottom: '2.5rem' }}>
+    <div id="bourse-market-section" style={{ marginBottom: '2.5rem' }}>
       {/* سربرگ بورس */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '0.65rem',
-            background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
-          }}>
-            <BarChart3 size={22} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
+            <BarChart3 size={20} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)]">
                 بازار بورس اوراق بهادار تهران (TSETMC)
               </h2>
-              <span style={{ 
-                fontSize: '0.72rem', 
-                fontWeight: 700, 
-                padding: '0.15rem 0.5rem', 
-                borderRadius: '1rem', 
-                background: 'rgba(16, 185, 129, 0.12)', 
-                color: '#10b981',
-                border: '1px solid rgba(16, 185, 129, 0.25)'
-              }}>
+              <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/30">
                 ساعت معاملات رسمی
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            <p className="text-[11px] text-[var(--text-muted)]">
               شاخص‌های اصلی، تراز پول حقیقی و نمادهای پربیننده بازار اول و دوم بورس و فرابورس
             </p>
           </div>
         </div>
 
-        {/* برچسب بروزرسانی */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-          <Clock size={14} />
-          <span>آخرین آمار تابلوی معاملات: {toPersian(stockMarket.time || '۱۳:۳۰')}</span>
+        {/* سوئیچ نما */}
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <div className="flex bg-[var(--bg-secondary)] p-1 rounded-xl border border-[var(--border-color)]">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'grid'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="نمای کارتی مدرن"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'table'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="نمای جدول کامل"
+            >
+              <TableIcon size={15} />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* کارت‌های شاخص‌های کلیدی بورس */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        
+      {/* کارت‌های شاخص‌های کلیدی بورس در موبایل و دسکتاپ */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 mb-4">
         {/* شاخص کل */}
-        <div style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '0.85rem',
-          padding: '1rem',
-          position: 'relative',
-          overflow: 'hidden'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>شاخص کل بورس (TEDPIX)</span>
-            <span style={{ 
-              fontSize: '0.72rem', 
-              fontWeight: 800, 
-              color: indexTotalPercent >= 0 ? '#10b981' : '#ef4444',
-              display: 'flex',
-              alignItems: 'center',
-              direction: 'ltr'
-            }}>
+        <div className="p-3 sm:p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-[var(--text-secondary)]">شاخص کل</span>
+            <span className={`text-[10px] font-bold font-mono ${indexTotalPercent >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
               {indexTotalPercent >= 0 ? '+' : ''}{toPersian(indexTotalPercent)}%
             </span>
           </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            {toPersian(formatNumber(indexTotal))} <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>واحد</span>
+          <div className="text-base sm:text-xl font-black text-[var(--text-primary)] font-mono">
+            {toPersian(formatNumber(indexTotal))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.35rem', fontSize: '0.75rem', color: indexTotalChange >= 0 ? '#10b981' : '#ef4444' }}>
-            {indexTotalChange >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            <span>{indexTotalChange >= 0 ? 'رشد' : 'افت'} {toPersian(formatNumber(Math.abs(indexTotalChange)))} واحد</span>
+          <div className="text-[10px] text-[var(--text-muted)] mt-1 flex items-center gap-0.5">
+            {indexTotalChange >= 0 ? <TrendingUp size={11} className="text-emerald-500" /> : <TrendingDown size={11} className="text-rose-500" />}
+            <span>{toPersian(formatNumber(Math.abs(indexTotalChange)))} واحد</span>
           </div>
         </div>
 
         {/* شاخص هم‌وزن */}
-        <div style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '0.85rem',
-          padding: '1rem'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>شاخص کل هم‌وزن</span>
-            <span style={{ 
-              fontSize: '0.72rem', 
-              fontWeight: 800, 
-              color: equalIndexPercent >= 0 ? '#10b981' : '#ef4444',
-              display: 'flex',
-              alignItems: 'center',
-              direction: 'ltr'
-            }}>
+        <div className="p-3 sm:p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-[var(--text-secondary)]">شاخص هم‌وزن</span>
+            <span className={`text-[10px] font-bold font-mono ${equalIndexPercent >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
               {equalIndexPercent >= 0 ? '+' : ''}{toPersian(equalIndexPercent)}%
             </span>
           </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            {toPersian(formatNumber(equalIndex))} <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>واحد</span>
+          <div className="text-base sm:text-xl font-black text-[var(--text-primary)] font-mono">
+            {toPersian(formatNumber(equalIndex))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.35rem', fontSize: '0.75rem', color: equalIndexChange >= 0 ? '#10b981' : '#ef4444' }}>
-            {equalIndexChange >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            <span>{equalIndexChange >= 0 ? 'رشد' : 'افت'} {toPersian(formatNumber(Math.abs(equalIndexChange)))} واحد</span>
+          <div className="text-[10px] text-[var(--text-muted)] mt-1 flex items-center gap-0.5">
+            {equalIndexChange >= 0 ? <TrendingUp size={11} className="text-emerald-500" /> : <TrendingDown size={11} className="text-rose-500" />}
+            <span>{toPersian(formatNumber(Math.abs(equalIndexChange)))} واحد</span>
           </div>
         </div>
 
-        {/* ارزش معاملات خرد */}
-        <div style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '0.85rem',
-          padding: '1rem'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>ارزش معاملات خرد</span>
-            <Activity size={15} color="#3b82f6" />
+        {/* ارزش معاملات */}
+        <div className="p-3 sm:p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-[var(--text-secondary)]">ارزش معاملات</span>
+            <Activity size={13} className="text-blue-500" />
           </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#3b82f6', letterSpacing: '-0.02em' }}>
-            {toPersian((tradeValue / 1000000000000).toFixed(2))} <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>همت</span>
+          <div className="text-base sm:text-xl font-black text-blue-600 dark:text-blue-400 font-mono">
+            {toPersian((tradeValue / 1000000000000).toFixed(2))} <span className="text-xs font-normal">همت</span>
           </div>
-          <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            حجم معاملات: {toPersian((stockMarket.tradeVolumeShares / 1000000000).toFixed(1))} میلیارد سهم
+          <div className="text-[10px] text-[var(--text-muted)] mt-1">
+            خرد سهام و حق تقدم
           </div>
         </div>
 
         {/* تراز پول حقیقی */}
-        <div style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '0.85rem',
-          padding: '1rem'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>ورود / خروج پول حقیقی</span>
-            <Coins size={15} color={realMoney >= 0 ? '#10b981' : '#ef4444'} />
+        <div className="p-3 sm:p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-[var(--text-secondary)]">پول حقیقی</span>
+            <Coins size={13} className={realMoney >= 0 ? 'text-emerald-500' : 'text-rose-500'} />
           </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: realMoney >= 0 ? '#10b981' : '#ef4444', letterSpacing: '-0.02em' }}>
-            {realMoney >= 0 ? '+' : ''}{toPersian((realMoney / 1000000000).toFixed(0))} <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>میلیارد ت</span>
+          <div className={`text-base sm:text-xl font-black font-mono ${realMoney >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+            {realMoney >= 0 ? '+' : ''}{toPersian((realMoney / 1000000000).toFixed(0))} <span className="text-xs font-normal">م.ت</span>
           </div>
-          <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: realMoney >= 0 ? '#10b981' : '#ef4444' }}>
-            {realMoney >= 0 ? '🟢 جریان ورود نقدینگی مثبت' : '🔴 خروج نقدینگی حقیقی'}
+          <div className="text-[10px] text-[var(--text-muted)] mt-1">
+            {realMoney >= 0 ? '🟢 ورود پول حقیقی' : '🔴 خروج پول'}
           </div>
         </div>
-
       </div>
 
       {/* فیلترها و جستجوی نمادها */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 mb-4">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {[
             { id: 'all', label: 'همه نمادها' },
             { id: 'positive', label: 'نمادهای مثبت 🟢' },
@@ -211,139 +177,156 @@ export default function BourseTable({ stockMarket = {} }) {
             <button
               key={f.id}
               onClick={() => setFilterType(f.id)}
-              style={{
-                background: filterType === f.id ? '#3b82f6' : 'var(--bg-secondary)',
-                color: filterType === f.id ? '#ffffff' : 'var(--text-secondary)',
-                border: '1px solid var(--border-color)',
-                padding: '0.35rem 0.75rem',
-                borderRadius: '0.5rem',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s'
-              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                filterType === f.id
+                  ? 'bg-blue-500 text-white font-black shadow-xs'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-color)]'
+              }`}
             >
               {f.label}
             </button>
           ))}
         </div>
 
-        <div style={{ position: 'relative', width: '220px' }}>
-          <Search size={14} style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
+        <div className="relative min-w-[200px]">
+          <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
             placeholder="جستجوی نماد (فولاد، فملی...)"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.4rem 2rem 0.4rem 0.75rem',
-              fontSize: '0.78rem',
-              borderRadius: '0.5rem',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-secondary)',
-              color: 'var(--text-primary)',
-              marginBottom: 0
-            }}
+            className="w-full pl-3 pr-8 py-1.5 text-xs rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
       </div>
 
-      {/* جدول نمادهای پربیننده TSETMC */}
-      <div style={{ overflowX: 'auto' }}>
-        <table className="custom-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontSize: '0.8rem', fontWeight: 800 }}>نماد و نام شرکت</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: 800 }}>آخرین معامله (ریال)</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: 800 }}>قیمت پایانی (ریال)</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.8rem', fontWeight: 800 }}>درصد تغییر</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: 800 }}>حجم معاملات</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: 800 }}>ارزش معامله (تومان)</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.8rem', fontWeight: 800 }}>P/E</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredSymbols.map((item, idx) => {
-              const isPositive = item.changePercent > 0;
-              const isNegative = item.changePercent < 0;
+      {/* نمایش کارتی یا جدولی */}
+      {viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          {filteredSymbols.map((item) => {
+            const isPositive = item.changePercent > 0;
+            const isNegative = item.changePercent < 0;
 
-              return (
-                <tr 
-                  key={item.key}
-                  style={{
-                    borderBottom: '1px solid var(--border-color)',
-                    background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.02)',
-                    transition: 'background 0.15s'
-                  }}
-                >
-                  {/* نماد و نام */}
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                      <span style={{ 
-                        fontSize: '0.92rem', 
-                        fontWeight: 900, 
-                        background: 'rgba(59, 130, 246, 0.1)',
-                        color: '#3b82f6',
-                        padding: '0.15rem 0.45rem',
-                        borderRadius: '0.35rem'
-                      }}>
+            return (
+              <div
+                key={item.key}
+                className="group relative rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-blue-500/50 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-black px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                         {item.symbol}
                       </span>
-                      <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <h3 className="text-xs font-bold text-[var(--text-secondary)]">
                         {item.name}
+                      </h3>
+                    </div>
+
+                    <span className={`text-xs font-black font-mono inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg ${
+                      isPositive ? 'text-emerald-500 bg-emerald-500/10' : isNegative ? 'text-rose-500 bg-rose-500/10' : 'text-slate-400'
+                    }`}>
+                      {isPositive ? <TrendingUp size={12} /> : isNegative ? <TrendingDown size={12} /> : <Minus size={12} />}
+                      {toPersian(item.changePercent)}%
+                    </span>
+                  </div>
+
+                  {/* قیمت آخرین معامله */}
+                  <div className="my-2 flex items-baseline justify-between">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-xl font-black text-[var(--text-primary)] font-mono">
+                        {toPersian(formatNumber(item.lastPrice))}
+                      </span>
+                      <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                        ریال
                       </span>
                     </div>
-                  </td>
 
-                  {/* آخرین قیمت */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 800, color: 'var(--text-primary)' }}>
-                    {toPersian(formatNumber(item.lastPrice))}
-                  </td>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      پایانی: <strong className="text-[var(--text-secondary)] font-mono">{toPersian(formatNumber(item.finalPrice))}</strong>
+                    </div>
+                  </div>
 
-                  {/* قیمت پایانی */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                    {toPersian(formatNumber(item.finalPrice))}
-                  </td>
+                  {/* آمار حجم و ارزش */}
+                  <div className="space-y-1 py-1.5 px-2 bg-[var(--bg-secondary)] rounded-xl my-2 text-[11px] text-[var(--text-muted)]">
+                    <div className="flex justify-between">
+                      <span>حجم معاملات:</span>
+                      <strong className="text-[var(--text-secondary)] font-mono">{toPersian((item.volume / 1000000).toFixed(1))} M</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>ارزش معامله:</span>
+                      <strong className="text-[var(--text-secondary)] font-mono">{toPersian((item.valueToman / 1000000000).toFixed(1))} میلیارد ت</strong>
+                    </div>
+                  </div>
+                </div>
 
-                  {/* درصد تغییر */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
-                    <span style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.2rem',
-                      fontSize: '0.8rem',
-                      fontWeight: 800,
-                      padding: '0.2rem 0.55rem',
-                      borderRadius: '0.4rem',
-                      background: isPositive ? 'rgba(16, 185, 129, 0.12)' : isNegative ? 'rgba(239, 68, 68, 0.12)' : 'rgba(148, 163, 184, 0.12)',
-                      color: isPositive ? '#10b981' : isNegative ? '#ef4444' : '#94a3b8',
-                      direction: 'ltr'
-                    }}>
-                      {isPositive ? '+' : ''}{toPersian(item.changePercent)}%
-                    </span>
-                  </td>
+                {/* فوتر */}
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-muted)]">
+                  <span>P/E: {item.pe !== null ? toPersian(item.pe) : '—'}</span>
+                  <span className="text-blue-500 font-bold">بورس تهران</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="market-table-container">
+          <table className="market-table">
+            <thead>
+              <tr>
+                <th>نماد و نام شرکت</th>
+                <th>آخرین معامله (ریال)</th>
+                <th>قیمت پایانی (ریال)</th>
+                <th>درصد تغییر</th>
+                <th>حجم معاملات</th>
+                <th>ارزش معامله (تومان)</th>
+                <th>P/E</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSymbols.map((item) => {
+                const isPositive = item.changePercent > 0;
+                const isNegative = item.changePercent < 0;
 
-                  {/* حجم معاملات */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    {toPersian((item.volume / 1000000).toFixed(1))} میلیون سهم
-                  </td>
-
-                  {/* ارزش معاملات */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {toPersian((item.valueToman / 1000000000).toFixed(1))} میلیارد ت
-                  </td>
-
-                  {/* P/E */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    {item.pe !== null ? toPersian(item.pe) : '—'}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                return (
+                  <tr key={item.key}>
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <span className="font-black px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs">
+                          {item.symbol}
+                        </span>
+                        <span className="text-xs text-[var(--text-secondary)]">{item.name}</span>
+                      </div>
+                    </td>
+                    <td className="font-black font-mono text-[var(--text-primary)]">
+                      {toPersian(formatNumber(item.lastPrice))}
+                    </td>
+                    <td className="font-bold font-mono text-[var(--text-secondary)]">
+                      {toPersian(formatNumber(item.finalPrice))}
+                    </td>
+                    <td>
+                      <span className={`text-xs font-bold font-mono inline-flex items-center gap-0.5 px-2 py-0.5 rounded ${
+                        isPositive ? 'text-emerald-500 bg-emerald-500/10' : isNegative ? 'text-rose-500 bg-rose-500/10' : 'text-slate-400'
+                      }`}>
+                        {isPositive ? '+' : ''}{toPersian(item.changePercent)}%
+                      </span>
+                    </td>
+                    <td className="text-xs text-[var(--text-secondary)] font-mono">
+                      {toPersian((item.volume / 1000000).toFixed(1))} M
+                    </td>
+                    <td className="text-xs font-bold text-[var(--text-primary)] font-mono">
+                      {toPersian((item.valueToman / 1000000000).toFixed(1))} میلیارد ت
+                    </td>
+                    <td className="text-xs text-[var(--text-muted)]">
+                      {item.pe !== null ? toPersian(item.pe) : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

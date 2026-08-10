@@ -6,6 +6,9 @@ import {
   BarChart3, 
   Car, 
   Boxes, 
+  Globe,
+  LineChart,
+  Star,
   Briefcase, 
   Compass, 
   Calculator,
@@ -14,46 +17,58 @@ import {
   Layers,
   Sparkles
 } from 'lucide-react';
+import { toPersian } from '../utils';
 
-export default function Navigation({ activeSection, setActiveSection }) {
+export default function Navigation({ 
+  activeSection, 
+  setActiveSection, 
+  watchlistCount = 0 
+}) {
   
-  // دسته‌بندی‌های اصلی ناوبری
+  // دسته‌بندی‌های جامع ناوبری
   const mainNavItems = [
-    { id: 'all-markets', label: 'کل بازارها', icon: TrendingUp, fullLabel: 'تابلوی کل بازارها' },
-    { id: 'gold', label: 'طلا و سکه', icon: Coins, fullLabel: 'طلا و انواع سکه' },
-    { id: 'currencies', label: 'ارزهای آزاد', icon: DollarSign, fullLabel: 'ارزهای آزاد و حواله' },
-    { id: 'crypto', label: 'ارز دیجیتال', icon: Activity, fullLabel: 'ارزهای دیجیتال (Crypto)' },
-    { id: 'bourse', label: 'بورس تهران', icon: BarChart3, fullLabel: 'بورس اوراق بهادار تهران' },
-    { id: 'cars', label: 'بازار خودرو', icon: Car, fullLabel: 'قیمت روز خودرو' },
-    { id: 'commodities', label: 'آهن و کالا', icon: Boxes, fullLabel: 'آهن، سیمان، قیر و پتروشیمی' },
-    { id: 'portfolio', label: 'سبد من', icon: Briefcase, fullLabel: 'سبد دارایی من', badge: 'جدید' },
-    { id: 'arbitrage-radar', label: 'رادار ارزندگی', icon: Compass, fullLabel: 'رادار ارزندگی و دلار طلا' },
-    { id: 'tools', label: 'ماشین‌حساب‌ها', icon: Calculator, fullLabel: 'ابزارها و محاسبه‌گرها' },
+    { id: 'all-markets', label: 'کل بازارها', icon: TrendingUp },
+    { id: 'gold', label: 'طلا و سکه', icon: Coins, badge: 'زنده' },
+    { id: 'currencies', label: 'ارزهای آزاد', icon: DollarSign },
+    { id: 'crypto', label: 'ارز دیجیتال', icon: Activity },
+    { id: 'bourse', label: 'بورس تهران', icon: BarChart3 },
+    { id: 'cars', label: 'بازار خودرو', icon: Car },
+    { id: 'commodities', label: 'آهن و کالا', icon: Boxes },
+    { id: 'global-metals', label: 'انس و فلزات', icon: Globe },
+    { id: 'chart', label: 'نمودار و تکنیکال', icon: LineChart },
+    { id: 'watchlist', label: 'دیده‌بان من', icon: Star, badge: watchlistCount > 0 ? toPersian(watchlistCount) : null, badgeColor: 'gold' },
+    { id: 'portfolio', label: 'سبد دارایی', icon: Briefcase, badge: 'پرتفوی' },
+    { id: 'arbitrage-radar', label: 'رادار ارزندگی', icon: Compass },
+    { id: 'tools', label: 'ماشین‌حساب‌ها', icon: Calculator },
   ];
 
   // زیرمنوهای بخش ابزارها و ماشین‌حساب‌ها
   const toolSubItems = [
-    { id: 'bubble-calculator', label: 'حباب‌سنج دقیق سکه', icon: PieChart, desc: 'ارزش ذاتی و حباب مسکوکات' },
-    { id: 'gold-calculator', label: 'ماشین‌حساب فاکتور طلا', icon: Calculator, desc: 'اجرت، سود ۷٪ و مالیات ۹٪' },
-    { id: 'converter', label: 'تبدیل‌گر جامع چندگانه', icon: ArrowLeftRight, desc: 'تبدیل متقابل ارزها و طلا' },
-    { id: 'karat-calculator', label: 'تبدیل عیار و مثقال', icon: Layers, desc: 'تبدیل مثقال ۷۰۵ به گرم ۱۸ عیار' },
+    { id: 'bubble-calculator', label: 'حباب‌سنج دقیق سکه', icon: PieChart },
+    { id: 'gold-calculator', label: 'ماشین‌حساب فاکتور طلا', icon: Calculator },
+    { id: 'converter', label: 'تبدیل‌گر چندگانه ارزها', icon: ArrowLeftRight },
+    { id: 'karat-calculator', label: 'تبدیل عیار و مثقال', icon: Layers },
   ];
 
   const isToolActive = ['tools', 'bubble-calculator', 'gold-calculator', 'converter', 'karat-calculator'].includes(activeSection);
 
+  const handleNavClick = (itemId) => {
+    if (itemId === 'tools') {
+      if (!isToolActive) {
+        setActiveSection('bubble-calculator');
+      }
+    } else {
+      setActiveSection(itemId);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div 
-      className="sticky top-[58px] z-30 transition-colors duration-200"
-      style={{
-        background: 'var(--bg-card)',
-        borderBottom: '1px solid var(--border-color)',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-      }}
-    >
-      <div className="container px-2 sm:px-4">
+    <nav className="hidden md:block sticky top-16 z-40 bg-[var(--bg-card)] border-b border-[var(--border-color)] shadow-xs transition-colors backdrop-blur-md bg-opacity-95">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-4">
         
-        {/* نوار اصلی تب‌ها با اسکرول نرم در موبایل */}
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-2 no-scrollbar">
+        {/* نوار اصلی تب‌ها با اسکرول افقی روان */}
+        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-2.5 no-scrollbar">
           {mainNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.id === 'tools' ? isToolActive : activeSection === item.id;
@@ -61,37 +76,23 @@ export default function Navigation({ activeSection, setActiveSection }) {
             return (
               <button
                 key={item.id}
-                onClick={() => {
-                  if (item.id === 'tools') {
-                    if (!isToolActive) {
-                      setActiveSection('bubble-calculator');
-                    }
-                  } else {
-                    setActiveSection(item.id);
-                  }
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 ${
+                onClick={() => handleNavClick(item.id)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 cursor-pointer ${
                   isActive
-                    ? 'shadow-sm'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/20 font-black'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
                 }`}
-                style={{
-                  background: isActive ? 'var(--gold-primary)' : 'transparent',
-                  color: isActive ? '#0f172a' : 'var(--text-secondary)',
-                  border: isActive ? '1px solid var(--gold-primary)' : '1px solid transparent'
-                }}
               >
-                <Icon size={15} strokeWidth={isActive ? 2.4 : 2} />
+                <Icon size={15} strokeWidth={isActive ? 2.5 : 2} className={item.id === 'watchlist' && watchlistCount > 0 ? 'text-amber-400' : ''} />
                 <span>{item.label}</span>
                 {item.badge && (
-                  <span 
-                    className="text-[10px] px-1.5 py-0.2 rounded-full font-extrabold mr-0.5"
-                    style={{
-                      background: isActive ? '#0f172a' : 'rgba(16, 185, 129, 0.15)',
-                      color: isActive ? '#facc15' : '#10b981'
-                    }}
-                  >
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold mr-0.5 ${
+                    isActive 
+                      ? 'bg-slate-950 text-amber-400' 
+                      : item.badgeColor === 'gold' 
+                        ? 'bg-amber-500/20 text-amber-500 font-mono' 
+                        : 'bg-emerald-500/15 text-emerald-500'
+                  }`}>
                     {item.badge}
                   </span>
                 )}
@@ -102,13 +103,10 @@ export default function Navigation({ activeSection, setActiveSection }) {
 
         {/* زیرمنوی ابزارها (در صورت انتخاب بخش ماشین‌حساب‌ها) */}
         {isToolActive && (
-          <div 
-            className="flex items-center gap-1.5 overflow-x-auto py-2 border-t no-scrollbar"
-            style={{ borderColor: 'var(--border-color)' }}
-          >
-            <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1 whitespace-nowrap pl-1">
-              <Sparkles size={13} className="text-yellow-500" />
-              ابزار فعال:
+          <div className="flex items-center gap-2 overflow-x-auto py-2 border-t border-[var(--border-subtle)] no-scrollbar animate-in slide-in-from-top-1 duration-150">
+            <span className="text-[11px] font-bold text-[var(--text-muted)] flex items-center gap-1 whitespace-nowrap pl-1">
+              <Sparkles size={13} className="text-amber-500" />
+              ابزار انتخابی:
             </span>
             {toolSubItems.map((tool) => {
               const ToolIcon = tool.icon;
@@ -121,16 +119,13 @@ export default function Navigation({ activeSection, setActiveSection }) {
                     setActiveSection(tool.id);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 ${
-                    isSelected ? 'shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 cursor-pointer ${
+                    isSelected 
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/40 shadow-xs' 
+                      : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] border border-transparent'
                   }`}
-                  style={{
-                    background: isSelected ? 'rgba(212, 175, 55, 0.18)' : 'var(--bg-secondary)',
-                    color: isSelected ? 'var(--gold-dark)' : 'var(--text-secondary)',
-                    border: isSelected ? '1px solid var(--gold-primary)' : '1px solid var(--border-color)'
-                  }}
                 >
-                  <ToolIcon size={14} className={isSelected ? 'text-yellow-500' : ''} />
+                  <ToolIcon size={13} />
                   <span>{tool.label}</span>
                 </button>
               );
@@ -139,16 +134,6 @@ export default function Navigation({ activeSection, setActiveSection }) {
         )}
 
       </div>
-
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-    </div>
+    </nav>
   );
 }

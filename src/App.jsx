@@ -23,6 +23,7 @@ import ArbitrageRadar from './components/ArbitrageRadar';
 import SourcesModal from './components/SourcesModal';
 import PriceAlertsModal from './components/PriceAlertsModal';
 import InteractiveChart from './components/InteractiveChart';
+import MobileBottomNav from './components/MobileBottomNav';
 import Footer from './components/Footer';
 import { formatPrice, formatPercent, toPersian } from './utils';
 import { Newspaper, TrendingUp, Sparkles, CheckCircle2, ShieldCheck, Flame, PieChart, Calculator, Layers, ArrowLeftRight, Activity, Briefcase, Compass } from 'lucide-react';
@@ -254,12 +255,28 @@ export default function App() {
         autoRefreshTime={autoRefreshCountdown}
         onOpenSourcesModal={() => setShowSourcesModal(true)}
         onOpenAlertsModal={() => setShowAlertsModal(true)}
+        allMarketItems={allMarketItems}
+        onSelectAsset={(id) => {
+          if (['gold18', 'emami', 'bahar', 'nim', 'rob', 'gerami', 'goldMelted', 'gold24'].includes(id)) {
+            setActiveSection('gold');
+          } else if (['USD_FREE', 'usd', 'EUR', 'AED', 'GBP', 'TRY', 'CAD', 'AUD', 'CNY', 'USDT'].includes(id)) {
+            setActiveSection('currencies');
+          } else if (['BTC', 'btc', 'ETH', 'SOL', 'TON', 'DOGE', 'XRP', 'ADA'].includes(id)) {
+            setActiveSection('crypto');
+          } else if (['XAU_USD', 'xau', 'XAG_USD', 'OIL_BRENT', 'PLATINUM'].includes(id)) {
+            setActiveSection('global-metals');
+          } else if (id === 'bourse') {
+            setActiveSection('bourse');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* نوار ناوبری اصلی و تب‌های دسته‌بندی */}
       <Navigation
         activeSection={activeSection}
         setActiveSection={setActiveSection}
+        watchlistCount={watchlist.length}
       />
 
       {/* نوار تیکر متحرک بالای صفحه */}
@@ -334,6 +351,11 @@ export default function App() {
                 if (id === 'emami' || id === 'gold18') {
                   setBubbleCoinKey('emami');
                 }
+              }}
+              onOpenBubbleCalc={handleOpenBubbleCalc}
+              onNavigateSection={(sec) => {
+                setActiveSection(sec);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
 
@@ -457,6 +479,11 @@ export default function App() {
                   setBubbleCoinKey('emami');
                 }
               }}
+              onOpenBubbleCalc={handleOpenBubbleCalc}
+              onNavigateSection={(sec) => {
+                setActiveSection(sec);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
             <InteractiveChart
               goldCoins={marketData.goldAndCoins}
@@ -489,6 +516,11 @@ export default function App() {
               cryptos={marketData.cryptos}
               globalMetals={marketData.globalMetals}
               stockMarket={marketData.stockMarket}
+              onOpenBubbleCalc={handleOpenBubbleCalc}
+              onNavigateSection={(sec) => {
+                setActiveSection(sec);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
             <InteractiveChart
               goldCoins={marketData.goldAndCoins}
@@ -513,6 +545,11 @@ export default function App() {
               cryptos={marketData.cryptos}
               globalMetals={marketData.globalMetals}
               stockMarket={marketData.stockMarket}
+              onOpenBubbleCalc={handleOpenBubbleCalc}
+              onNavigateSection={(sec) => {
+                setActiveSection(sec);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
             <InteractiveChart
               goldCoins={marketData.goldAndCoins}
@@ -542,6 +579,149 @@ export default function App() {
         {/* ۱.۶ بخش اختصاصی آهن، سیمان، قیر و پتروشیمی */}
         {activeSection === 'commodities' && (
           <CommoditiesTable commodities={marketData.commodities} />
+        )}
+
+        {/* ۱.۷ بخش اختصاصی انس جهانی، نقره و نفت */}
+        {activeSection === 'global-metals' && (
+          <div>
+            <HeroOverview
+              goldCoins={marketData.goldAndCoins}
+              currencies={marketData.currencies}
+              cryptos={marketData.cryptos}
+              globalMetals={marketData.globalMetals}
+              stockMarket={marketData.stockMarket}
+              onOpenBubbleCalc={handleOpenBubbleCalc}
+              onNavigateSection={(sec) => {
+                setActiveSection(sec);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+            <InteractiveChart
+              goldCoins={marketData.goldAndCoins}
+              currencies={marketData.currencies}
+              cryptos={marketData.cryptos}
+              globalMetals={marketData.globalMetals}
+            />
+            <GlobalMetalsTable
+              items={filteredGlobalMetals}
+              watchlist={watchlist}
+              onToggleWatchlist={handleToggleWatchlist}
+            />
+          </div>
+        )}
+
+        {/* ۱.۸ بخش اختصاصی نمودارها و تحلیل تکنیکال */}
+        {activeSection === 'chart' && (
+          <div>
+            <InteractiveChart
+              goldCoins={marketData.goldAndCoins}
+              currencies={marketData.currencies}
+              cryptos={marketData.cryptos}
+              globalMetals={marketData.globalMetals}
+            />
+            <ArbitrageRadar
+              goldCoins={marketData.goldAndCoins}
+              currencies={marketData.currencies}
+              globalMetals={marketData.globalMetals}
+            />
+          </div>
+        )}
+
+        {/* ۱.۹ بخش اختصاصی دیده‌بان من */}
+        {activeSection === 'watchlist' && (
+          <div>
+            <div className="mb-5 p-4 sm:p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 font-bold">
+                  ★
+                </div>
+                <div>
+                  <h2 className="text-base font-black text-[var(--text-primary)]">دیده‌بان اختصاصی دارایی‌های من</h2>
+                  <p className="text-xs text-[var(--text-muted)]">نمادهای برگزیده برای پایش سریع نوسانات بازار</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold font-mono">
+                  {toPersian(watchlist.length)} نماد در دیده‌بان
+                </span>
+              </div>
+            </div>
+
+            {/* حالت دیده‌بان خالی با دکمه‌های افزودن سریع */}
+            {watchlist.length === 0 && (
+              <div className="p-8 rounded-2xl bg-[var(--bg-card)] border border-dashed border-[var(--border-color)] text-center my-6">
+                <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto mb-3 text-2xl">
+                  ★
+                </div>
+                <h3 className="text-sm sm:text-base font-black text-[var(--text-primary)] mb-1">
+                  دیده‌بان شما هنوز خالی است
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto mb-5 leading-relaxed">
+                  می‌توانید با کلیک روی آیکون ستاره (★) در کنار هر دارایی در جداول بازار، آن را به دیده‌بان شخصی خود اضافه کنید تا تغییرات لحظه‌ای آن را بدون زحمت رصد نمایید.
+                </p>
+
+                <div className="text-xs font-bold text-[var(--text-secondary)] mb-3">افزودن سریع نمادهای شاخص:</div>
+                <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
+                  {[
+                    { key: 'gold18', label: '+ طلای ۱۸ عیار' },
+                    { key: 'emami', label: '+ سکه امامی' },
+                    { key: 'USD_FREE', label: '+ دلار آزاد' },
+                    { key: 'USDT', label: '+ تتر' },
+                    { key: 'BTC', label: '+ بیت‌کوین' },
+                    { key: 'XAU_USD', label: '+ انس جهانی طلا' }
+                  ].map(btn => (
+                    <button
+                      key={btn.key}
+                      onClick={() => handleToggleWatchlist(btn.key)}
+                      className="px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-[var(--text-primary)] border border-[var(--border-color)] transition-all cursor-pointer"
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* جدول اقلام طلا در دیده‌بان */}
+            {filteredGoldCoins.filter(i => watchlist.includes(i.key)).length > 0 && (
+              <GoldCoinTable
+                items={filteredGoldCoins.filter(i => watchlist.includes(i.key))}
+                goldOunceUsd={goldOunceUsd}
+                freeUsdRate={freeUsdRate}
+                onOpenBubbleCalc={handleOpenBubbleCalc}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+              />
+            )}
+
+            {/* جدول اقلام ارز در دیده‌بان */}
+            {filteredCurrencies.filter(i => watchlist.includes(i.key)).length > 0 && (
+              <CurrencyTable
+                items={filteredCurrencies.filter(i => watchlist.includes(i.key))}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+              />
+            )}
+
+            {/* جدول کریپتو در دیده‌بان */}
+            {filteredCryptos.filter(i => watchlist.includes(i.key)).length > 0 && (
+              <CryptoTable
+                items={filteredCryptos.filter(i => watchlist.includes(i.key))}
+                freeUsdRate={freeUsdRate}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+              />
+            )}
+
+            {/* جدول فلزات جهانی در دیده‌بان */}
+            {filteredGlobalMetals.filter(i => watchlist.includes(i.key)).length > 0 && (
+              <GlobalMetalsTable
+                items={filteredGlobalMetals.filter(i => watchlist.includes(i.key))}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+              />
+            )}
+          </div>
         )}
 
         {/* ۲. بخش مدیریت و ارزیابی سبد دارایی شخصی (Portfolio) */}
@@ -618,6 +798,15 @@ export default function App() {
 
       {/* فوتر استاندارد با تعاریف اوزان و شفافیت */}
       <Footer onOpenSourcesModal={() => setShowSourcesModal(true)} />
+
+      {/* نوار ناوبری اختصاصی و چابک برای موبایل */}
+      <MobileBottomNav
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        onOpenAlertsModal={() => setShowAlertsModal(true)}
+        onOpenSourcesModal={() => setShowSourcesModal(true)}
+        watchlistCount={watchlist.length}
+      />
 
     </div>
   );

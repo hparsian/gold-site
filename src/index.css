@@ -1,102 +1,129 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+  position: relative;
+  -webkit-text-size-adjust: 100%;
+}
+
 :root {
   --font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   
-  /* تم روشن (Light Mode) */
+  /* تم روشن مدرن (Crisp Financial Light) */
   --bg-main: #f8fafc;
   --bg-card: #ffffff;
   --bg-card-hover: #f1f5f9;
   --bg-secondary: #f1f5f9;
   --bg-tertiary: #e2e8f0;
   --border-color: #e2e8f0;
-  --border-subtle: #edf2f7;
+  --border-subtle: #f1f5f9;
+  --border-highlight: #cbd5e1;
   
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
   
-  --gold-primary: #d4af37;
-  --gold-hover: #b89628;
-  --gold-light: #fef9c3;
-  --gold-dark: #854d0e;
-  --gold-glow: rgba(212, 175, 55, 0.25);
+  --gold-primary: #d97706;
+  --gold-hover: #b45309;
+  --gold-light: #fef3c7;
+  --gold-dark: #92400e;
+  --gold-glow: rgba(217, 119, 6, 0.2);
+  --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   
   --success: #10b981;
   --success-bg: #ecfdf5;
   --success-border: #a7f3d0;
   --success-text: #065f46;
   
-  --danger: #ef4444;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #991b1b;
+  --danger: #f43f5e;
+  --danger-bg: #fff1f2;
+  --danger-border: #fecdd3;
+  --danger-text: #9f1239;
   
   --warning: #f59e0b;
   --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-text: #92400e;
   
-  --info: #3b82f6;
-  --info-bg: #eff6ff;
+  --info: #0284c7;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info-text: #0369a1;
   
   --header-bg: #0f172a;
   --header-text: #ffffff;
-  --footer-bg: #0f172a;
-  --footer-text: #ffffff;
+  --footer-bg: #0b1120;
+  --footer-text: #f8fafc;
   
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 20px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -4px rgba(15, 23, 42, 0.05);
 }
 
 [data-theme="dark"] {
-  --bg-main: #0b0f19;
-  --bg-card: #131b2e;
-  --bg-card-hover: #1e293b;
-  --bg-secondary: #1a233a;
-  --bg-tertiary: #273553;
-  --border-color: #243049;
-  --border-subtle: #1e293b;
+  /* تم تاریک حرفه‌ای ترمینال (Terminal Midnight Dark) */
+  --bg-main: #090d16;
+  --bg-card: #111827;
+  --bg-card-hover: #172033;
+  --bg-secondary: #0d1322;
+  --bg-tertiary: #1f293d;
+  --border-color: #1e293b;
+  --border-subtle: #151d2f;
+  --border-highlight: #334155;
   
   --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
+  --text-secondary: #94a3b8;
   --text-muted: #64748b;
   
-  --gold-primary: #facc15;
-  --gold-hover: #eab308;
-  --gold-light: rgba(250, 204, 21, 0.12);
+  --gold-primary: #eab308;
+  --gold-hover: #facc15;
+  --gold-light: rgba(234, 179, 8, 0.12);
   --gold-dark: #fef08a;
-  --gold-glow: rgba(250, 204, 21, 0.2);
+  --gold-glow: rgba(234, 179, 8, 0.25);
+  --gold-gradient: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
   
-  --success: #34d399;
-  --success-bg: rgba(16, 185, 129, 0.15);
-  --success-border: rgba(16, 185, 129, 0.3);
-  --success-text: #6ee7b7;
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --success-border: rgba(16, 185, 129, 0.28);
+  --success-text: #34d399;
   
-  --danger: #f87171;
-  --danger-bg: rgba(239, 68, 68, 0.15);
-  --danger-border: rgba(239, 68, 68, 0.3);
-  --danger-text: #fca5a5;
+  --danger: #f43f5e;
+  --danger-bg: rgba(244, 63, 94, 0.14);
+  --danger-border: rgba(244, 63, 94, 0.28);
+  --danger-text: #fb7185;
   
-  --warning: #fbbf24;
-  --warning-bg: rgba(245, 158, 11, 0.15);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(245, 158, 11, 0.28);
+  --warning-text: #fbbf24;
   
-  --info: #60a5fa;
-  --info-bg: rgba(59, 130, 246, 0.15);
+  --info: #38bdf8;
+  --info-bg: rgba(56, 189, 248, 0.14);
+  --info-border: rgba(56, 189, 248, 0.28);
+  --info-text: #7dd3fc;
   
   --header-bg: #070a12;
   --header-text: #ffffff;
-  --footer-bg: #070a12;
+  --footer-bg: #05070d;
   --footer-text: #ffffff;
   
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 6px 12px -2px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 24px -4px rgba(0, 0, 0, 0.7);
 }
 
 body {
@@ -108,13 +135,27 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
 }
 
-/* اسکرول‌بار شیک */
+#root {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* اسکرول‌بار ظریف و شیک */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-main);
@@ -127,11 +168,19 @@ body {
   background: var(--gold-primary);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* کانتینر اصلی */
 .container {
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1.25rem;
 }
 
 /* انیمیشن تیکر متحرک بالای سایت */
@@ -139,16 +188,17 @@ body {
   width: 100%;
   overflow: hidden;
   background: var(--header-bg);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.55rem 0;
   display: flex;
   align-items: center;
+  position: relative;
 }
 
 .ticker-move {
   display: flex;
   white-space: nowrap;
-  animation: tickerScroll 38s linear infinite;
+  animation: tickerScroll 42s linear infinite;
 }
 
 .ticker-wrap:hover .ticker-move {
@@ -163,26 +213,27 @@ body {
 .ticker-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0 1.25rem;
-  font-size: 0.85rem;
+  gap: 0.65rem;
+  padding: 0 1.4rem;
+  font-size: 0.82rem;
   color: #e2e8f0;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  user-select: none;
 }
 
 /* کارت‌ها و المان‌های رابط کاربری */
-.card {
+.card, .market-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
+  border-radius: 1rem;
+  padding: 1.35rem;
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.card:hover {
+.card:hover, .market-card:hover {
   box-shadow: var(--shadow-md);
-  border-color: var(--gold-primary);
+  border-color: var(--border-highlight);
 }
 
 .card-highlight {
@@ -191,17 +242,25 @@ body {
   border-top: 3px solid var(--gold-primary);
 }
 
-/* دکمه‌ها و نشان‌ها */
+/* دکمه‌ها */
 button {
   font-family: var(--font-family);
   cursor: pointer;
-  border-radius: 0.5rem;
-  transition: all 0.2s ease;
+  border-radius: 0.55rem;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+button:active {
+  transform: scale(0.98);
 }
 
 .btn-gold {
-  background-color: var(--gold-primary);
-  color: #1a1a1a;
+  background: var(--gold-gradient);
+  color: #0f172a;
   font-weight: 700;
   border: none;
   padding: 0.6rem 1.25rem;
@@ -209,63 +268,69 @@ button {
 }
 
 .btn-gold:hover {
-  background-color: var(--gold-hover);
+  filter: brightness(1.08);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px var(--gold-glow);
+  box-shadow: 0 4px 14px var(--gold-glow);
 }
 
 .btn-outline {
   background: transparent;
   color: var(--text-primary);
   border: 1px solid var(--border-color);
-  padding: 0.55rem 1.1rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
 }
 
 .btn-outline:hover {
   border-color: var(--gold-primary);
   background: var(--bg-card-hover);
+  color: var(--gold-primary);
 }
 
-/* جدول داده‌های مالی */
+/* جدول داده‌های مالی مدرن */
 .market-table-container {
   overflow-x: auto;
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
+  box-shadow: var(--shadow-xs);
 }
 
-.market-table {
+.market-table, .custom-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   text-align: right;
 }
 
-.market-table th {
+.market-table th, .custom-table th {
   background-color: var(--bg-secondary);
   color: var(--text-secondary);
-  font-weight: 600;
-  padding: 0.85rem 1rem;
+  font-weight: 700;
+  padding: 0.9rem 1rem;
   border-bottom: 1px solid var(--border-color);
   white-space: nowrap;
+  font-size: 0.82rem;
+  letter-spacing: -0.01em;
 }
 
-.market-table td {
+.market-table td, .custom-table td {
   padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--border-color);
   color: var(--text-primary);
-  transition: background-color 0.15s;
+  transition: background-color 0.15s ease;
+  vertical-align: middle;
 }
 
-.market-table tr:last-child td {
+.market-table tr:last-child td, .custom-table tr:last-child td {
   border-bottom: none;
 }
 
-.market-table tbody tr:hover td {
+.market-table tbody tr:hover td, .custom-table tbody tr:hover td {
   background-color: var(--bg-card-hover);
 }
 
-/* بج‌های وضعیت قیمت */
+/* نشان‌های وضعیت تغییر قیمت */
 .badge-up {
   display: inline-flex;
   align-items: center;
@@ -273,10 +338,10 @@ button {
   background-color: var(--success-bg);
   color: var(--success-text);
   border: 1px solid var(--success-border);
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.375rem;
-  font-size: 0.82rem;
-  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   direction: ltr;
 }
 
@@ -287,10 +352,10 @@ button {
   background-color: var(--danger-bg);
   color: var(--danger-text);
   border: 1px solid var(--danger-border);
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.375rem;
-  font-size: 0.82rem;
-  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   direction: ltr;
 }
 
@@ -301,12 +366,13 @@ button {
   background-color: var(--bg-secondary);
   color: var(--text-muted);
   border: 1px solid var(--border-color);
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.375rem;
-  font-size: 0.82rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-/* پالس چراغ وضعیت زنده */
+/* چراغ زنده پالس‌دار */
 .live-pulse {
   display: inline-block;
   width: 8px;
@@ -323,92 +389,91 @@ button {
   100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
-/* تب‌ها */
-.tab-button {
-  padding: 0.65rem 1.25rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.92rem;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.tab-button.active {
-  background: var(--gold-primary);
-  color: #0f172a;
-  box-shadow: 0 2px 8px var(--gold-glow);
-}
-
-.tab-button:not(.active):hover {
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-/* فرم‌ها و اینپوت‌ها */
+/* فرم‌ها و ورودی‌ها */
 input, select, textarea {
   width: 100%;
-  padding: 0.75rem 1rem;
-  background: var(--bg-card);
+  padding: 0.7rem 0.95rem;
+  background: var(--bg-secondary);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
   font-family: var(--font-family);
-  font-size: 0.95rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--gold-primary);
   box-shadow: 0 0 0 3px var(--gold-glow);
+  background: var(--bg-card);
 }
 
 label {
   display: block;
-  font-weight: 600;
-  font-size: 0.88rem;
+  font-weight: 700;
+  font-size: 0.82rem;
   color: var(--text-secondary);
   margin-bottom: 0.4rem;
 }
 
-/* واکنش‌گرایی جامع و بهینه‌سازی موبایل و تبلت */
+/* انیمیشن چشمک‌زن تغییر قیمت (Flash Animation) */
+@keyframes flashGreen {
+  0% { background-color: rgba(16, 185, 129, 0.35); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flashRed {
+  0% { background-color: rgba(244, 63, 94, 0.35); }
+  100% { background-color: transparent; }
+}
+
+.flash-up {
+  animation: flashGreen 1.2s ease-out;
+}
+
+.flash-down {
+  animation: flashRed 1.2s ease-out;
+}
+
+/* استایل‌های ریسپانسیو فوق‌العاده مدرن برای موبایل و تبلت */
 @media (max-width: 1024px) {
-  main {
-    padding-bottom: 2.5rem !important;
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 }
 
 @media (max-width: 768px) {
+  body {
+    padding-bottom: 72px; /* فضای امن برای نوار شناور پایین صفحه در موبایل */
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .container {
-    padding-left: 0.65rem;
-    padding-right: 0.65rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
   }
-  .card {
-    padding: 1rem;
-    border-radius: 0.65rem;
+
+  .card, .market-card {
+    padding: 1.1rem 0.9rem;
+    border-radius: 1rem;
   }
-  .market-table th, .market-table td {
-    padding: 0.65rem 0.5rem;
+
+  .market-table th, .market-table td, .custom-table th, .custom-table td {
+    padding: 0.65rem 0.6rem;
     font-size: 0.8rem;
   }
-  .market-table-container {
-    -webkit-overflow-scrolling: touch;
-    border-radius: 0.5rem;
-    box-shadow: inset -5px 0 8px -5px rgba(0,0,0,0.1), inset 5px 0 8px -5px rgba(0,0,0,0.1);
-  }
+
   input, select, textarea {
     font-size: 0.9rem;
-    padding: 0.65rem 0.75rem;
+    padding: 0.65rem 0.85rem;
   }
-  button {
-    touch-action: manipulation;
+
+  /* بهبود اسکرول نرم جداول در موبایل */
+  .market-table-container {
+    -webkit-overflow-scrolling: touch;
+    border-radius: 0.85rem;
   }
 }
 
@@ -417,12 +482,23 @@ label {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
-  .card {
-    padding: 0.85rem;
+
+  .card, .market-card {
+    padding: 0.9rem 0.75rem;
   }
+
   .market-table th, .market-table td {
-    padding: 0.55rem 0.4rem;
+    padding: 0.55rem 0.45rem;
     font-size: 0.76rem;
+  }
+  
+  /* فشرده‌سازی فونت‌های بزرگ در صفحات خیلی کوچک */
+  h1 {
+    font-size: 1.35rem !important;
+  }
+  
+  h2 {
+    font-size: 1.15rem !important;
   }
 }
 

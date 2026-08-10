@@ -1,4 +1,4 @@
-import { formatPrice, formatPercent } from '../utils';
+import { formatPrice, formatPercent, toPersian } from '../utils';
 import { Star, TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
 
 export default function Watchlist({ 
@@ -13,25 +13,18 @@ export default function Watchlist({
   if (watchedItems.length === 0) return null;
 
   return (
-    <div style={{ 
-      marginBottom: '2rem',
-      background: 'var(--bg-card)',
-      padding: '1rem 1.25rem',
-      borderRadius: '0.75rem',
-      border: '1px solid var(--gold-primary)',
-      boxShadow: 'var(--shadow-sm)'
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f59e0b', fontWeight: 700, fontSize: '0.92rem' }}>
-          <Star size={16} fill="#f59e0b" />
+    <div className="mb-6 rounded-2xl bg-[var(--bg-card)] border border-amber-500/30 p-4 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-1.5 text-amber-500 font-bold text-xs">
+          <Star size={15} fill="#f59e0b" />
           <span>دیده‌بان برگزیده شما (Watchlist)</span>
         </div>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-          {watchedItems.length} نماد پین شده
+        <span className="text-[11px] text-[var(--text-muted)]">
+          {toPersian(watchedItems.length)} نماد پین شده
         </span>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.35rem' }}>
+      <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
         {watchedItems.map(item => {
           const isPositive = (item.changePercent || 0) > 0;
           const isNegative = (item.changePercent || 0) < 0;
@@ -42,44 +35,27 @@ export default function Watchlist({
           return (
             <div
               key={item.key}
-              style={{
-                background: 'var(--bg-secondary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '0.5rem',
-                padding: '0.65rem 0.85rem',
-                minWidth: '180px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                position: 'relative'
-              }}
+              className="relative min-w-[190px] rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-3 flex flex-col justify-between hover:border-amber-400/50 transition-all flex-shrink-0"
             >
               <button
                 onClick={() => onRemoveFromWatchlist(item.key)}
-                style={{
-                  position: 'absolute',
-                  left: '0.4rem',
-                  top: '0.4rem',
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: '0.1rem'
-                }}
+                className="absolute left-2 top-2 text-slate-400 hover:text-rose-500 p-0.5"
                 title="حذف از دیده‌بان"
               >
                 <X size={13} />
               </button>
 
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.35rem', paddingLeft: '1rem' }}>
+              <div className="text-xs font-bold text-[var(--text-primary)] mb-2 pl-4">
                 {item.name}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--gold-dark)' }}>
-                  {formatPrice(displayPrice)} <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{displayUnit}</span>
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm font-black text-amber-600 dark:text-amber-400 font-mono">
+                  {formatPrice(displayPrice)} <span className="text-[10px] text-[var(--text-muted)] font-normal">{displayUnit}</span>
                 </span>
-                <span className={isPositive ? 'badge-up' : isNegative ? 'badge-down' : 'badge-neutral'} style={{ fontSize: '0.7rem', padding: '0.1rem 0.35rem' }}>
+                <span className={`text-[10px] font-bold font-mono px-1.5 py-0.5 rounded ${
+                  isPositive ? 'text-emerald-500 bg-emerald-500/10' : isNegative ? 'text-rose-500 bg-rose-500/10' : 'text-slate-400'
+                }`}>
                   {formatPercent(item.changePercent)}
                 </span>
               </div>

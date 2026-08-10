@@ -4,6 +4,7 @@ import {
   Search, 
   TrendingUp, 
   TrendingDown, 
+  Minus,
   Layers, 
   Flame, 
   Building2, 
@@ -11,13 +12,16 @@ import {
   Clock, 
   ShieldCheck,
   Fuel,
-  Droplet
+  Droplet,
+  LayoutGrid,
+  Table as TableIcon
 } from 'lucide-react';
 import { formatPrice, toPersian, formatNumber } from '../utils';
 
 export default function CommoditiesTable({ commodities = {}, activeSubTab = 'iron' }) {
   const [currentTab, setCurrentTab] = useState(activeSubTab || 'iron'); // iron, cement, bitumen, petrochemicals
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
 
   const ironItems = commodities.ironAndSteel || [];
   const cementItems = commodities.cement || [];
@@ -26,11 +30,11 @@ export default function CommoditiesTable({ commodities = {}, activeSubTab = 'iro
 
   const getActiveList = () => {
     switch (currentTab) {
-      case 'iron': return { title: 'آهن آلات، میلگرد و تیرآهن', icon: Boxes, color: '#64748b', items: ironItems };
-      case 'cement': return { title: 'سیمان پاکتی، فله و بورس کالا', icon: Factory, color: '#78716c', items: cementItems };
-      case 'bitumen': return { title: 'قیر پالایشگاهی، وکیوم باتوم و ایزوگام', icon: Droplet, color: '#0284c7', items: bitumenItems };
-      case 'petrochemicals': return { title: 'محصولات پتروشیمی، پلیمر و متانول', icon: Flame, color: '#8b5cf6', items: petroItems };
-      default: return { title: 'کالاهای پایه و صنعتی', icon: Boxes, color: '#64748b', items: ironItems };
+      case 'iron': return { title: 'آهن آلات، میلگرد و تیرآهن', icon: Boxes, color: 'text-slate-500', items: ironItems };
+      case 'cement': return { title: 'سیمان پاکتی، فله و بورس کالا', icon: Factory, color: 'text-stone-500', items: cementItems };
+      case 'bitumen': return { title: 'قیر پالایشگاهی، وکیوم باتوم و ایزوگام', icon: Droplet, color: 'text-sky-500', items: bitumenItems };
+      case 'petrochemicals': return { title: 'محصولات پتروشیمی، پلیمر و متانول', icon: Flame, color: 'text-purple-500', items: petroItems };
+      default: return { title: 'کالاهای پایه و صنعتی', icon: Boxes, color: 'text-slate-500', items: ironItems };
     }
   };
 
@@ -44,185 +48,206 @@ export default function CommoditiesTable({ commodities = {}, activeSubTab = 'iro
   });
 
   return (
-    <div id="commodities-market-section" className="market-card" style={{ marginBottom: '2.5rem' }}>
+    <div id="commodities-market-section" style={{ marginBottom: '2.5rem' }}>
       {/* سربرگ */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '0.65rem',
-            background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
-          }}>
-            <Boxes size={22} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0">
+            <Boxes size={20} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
-                بازار کالاهای پایه، ساختمانی و بورس کالا (#آهن، #سیمان، #قیر، #پتروشیمی)
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)]">
+                بازار کالاهای پایه، آهن، سیمان، قیر و پتروشیمی
               </h2>
-              <span style={{ 
-                fontSize: '0.72rem', 
-                fontWeight: 700, 
-                padding: '0.15rem 0.5rem', 
-                borderRadius: '1rem', 
-                background: 'rgba(2, 132, 199, 0.12)', 
-                color: '#0284c7',
-                border: '1px solid rgba(2, 132, 199, 0.25)'
-              }}>
-                استعلام لحظه‌ای کارخانجات و بورس
+              <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">
+                بورس کالا و کارخانجات
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            <p className="text-[11px] text-[var(--text-muted)]">
               نرخ روز انواع میلگرد، تیرآهن، سیمان پاکتی و فله، قیر صادراتی و مواد پلیمری و پتروشیمی
             </p>
           </div>
         </div>
 
-        {/* برچسب زمان */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-          <Clock size={14} />
-          <span>بروزرسانی تالار صنعتی و معدنی: امروز</span>
+        {/* سوئیچ نما */}
+        <div className="flex items-center justify-end gap-2">
+          <div className="flex bg-[var(--bg-secondary)] p-1 rounded-xl border border-[var(--border-color)]">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'grid'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="نمای کارتی مدرن"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded-lg transition-all ${
+                viewMode === 'table'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="نمای جدول کامل"
+            >
+              <TableIcon size={15} />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* تب‌های اختصاصی دسته‌های کالایی */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+      {/* تب‌های دسته‌بندی و جستجو */}
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 mb-4">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {[
-            { id: 'iron', label: '🔩 آهن و میلگرد (#آهن)', count: ironItems.length },
-            { id: 'cement', label: '🧱 سیمان و مصالح (#سیمان)', count: cementItems.length },
-            { id: 'bitumen', label: '🛢️ قیر و عایق (#قیر)', count: bitumenItems.length },
-            { id: 'petrochemicals', label: '🧪 مواد پتروشیمی و پلیمر (#پتروشیمی)', count: petroItems.length }
+            { id: 'iron', label: '🔩 آهن و میلگرد', count: ironItems.length },
+            { id: 'cement', label: '🧱 سیمان و مصالح', count: cementItems.length },
+            { id: 'bitumen', label: '🛢️ قیر و عایق', count: bitumenItems.length },
+            { id: 'petrochemicals', label: '🧪 پتروشیمی و پلیمر', count: petroItems.length }
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setCurrentTab(tab.id)}
-              style={{
-                background: currentTab === tab.id ? '#0284c7' : 'var(--bg-secondary)',
-                color: currentTab === tab.id ? '#ffffff' : 'var(--text-secondary)',
-                border: '1px solid var(--border-color)',
-                padding: '0.4rem 0.85rem',
-                borderRadius: '0.5rem',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem'
-              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                currentTab === tab.id
+                  ? 'bg-sky-500 text-white font-black shadow-xs'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-color)]'
+              }`}
             >
               <span>{tab.label}</span>
+              <span className="text-[10px] opacity-75 mr-1 font-mono">({toPersian(tab.count)})</span>
             </button>
           ))}
         </div>
 
-        {/* جستجو */}
-        <div style={{ position: 'relative', width: '220px' }}>
-          <Search size={14} style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
+        {/* فیلد جستجو */}
+        <div className="relative min-w-[200px]">
+          <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
-            placeholder="جستجوی محصول، کارخانه..."
+            placeholder="جستجوی کالا، کارخانه..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.4rem 2rem 0.4rem 0.75rem',
-              fontSize: '0.78rem',
-              borderRadius: '0.5rem',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-secondary)',
-              color: 'var(--text-primary)',
-              marginBottom: 0
-            }}
+            className="w-full pl-3 pr-8 py-1.5 text-xs rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-sky-500 transition-colors"
           />
         </div>
       </div>
 
-      {/* جدول اقلام */}
-      <div style={{ overflowX: 'auto' }}>
-        <table className="custom-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontSize: '0.8rem', fontWeight: 800 }}>نام کالا و محصول</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontSize: '0.8rem', fontWeight: 800 }}>کارخانه / تولیدکننده</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'right', fontSize: '0.8rem', fontWeight: 800 }}>مشخصات فنی و شرایط تحویل</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: 800 }}>قیمت روز</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.8rem', fontWeight: 800 }}>واحد سنجش</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.8rem', fontWeight: 800 }}>تغییر روزانه</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredItems.map((item, idx) => {
-              const isPositive = item.changePercent > 0;
-              const isNegative = item.changePercent < 0;
+      {/* نمایش کارتی یا جدولی */}
+      {viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          {filteredItems.map((item) => {
+            const isPositive = (item.changePercent || 0) > 0;
+            const isNegative = (item.changePercent || 0) < 0;
 
-              return (
-                <tr 
-                  key={item.key}
-                  style={{
-                    borderBottom: '1px solid var(--border-color)',
-                    background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.02)',
-                    transition: 'background 0.15s'
-                  }}
-                >
-                  {/* نام محصول */}
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                      {item.name}
-                    </span>
-                  </td>
-
-                  {/* کارخانه */}
-                  <td style={{ padding: '0.75rem 1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    {item.factory}
-                  </td>
-
-                  {/* مشخصات */}
-                  <td style={{ padding: '0.75rem 1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    {item.specification || '—'}
-                  </td>
-
-                  {/* قیمت */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'left' }}>
-                    <div style={{ fontSize: '0.96rem', fontWeight: 900, color: '#0284c7' }}>
-                      {toPersian(formatNumber(item.price))}
+            return (
+              <div
+                key={item.key}
+                className="group relative rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-sky-500/50 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[var(--text-primary)] group-hover:text-sky-500 transition-colors">
+                        {item.name}
+                      </h3>
+                      <p className="text-[11px] text-[var(--text-muted)] font-medium">
+                        کارخانه: {item.factory}
+                      </p>
                     </div>
-                  </td>
 
-                  {/* واحد */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'center', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    <span style={{ background: 'var(--bg-secondary)', padding: '0.2rem 0.5rem', borderRadius: '0.35rem' }}>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-color)]">
                       {item.unit}
                     </span>
-                  </td>
+                  </div>
 
-                  {/* تغییر */}
-                  <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
-                    <span style={{
-                      fontSize: '0.78rem',
-                      fontWeight: 800,
-                      color: isPositive ? '#10b981' : isNegative ? '#ef4444' : '#94a3b8',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.2rem',
-                      direction: 'ltr'
-                    }}>
-                      {isPositive ? '+' : ''}{toPersian(item.changePercent)}%
+                  {item.specification && (
+                    <div className="text-[11px] text-[var(--text-muted)] line-clamp-2 my-1.5 bg-[var(--bg-secondary)] px-2 py-1 rounded-lg">
+                      {item.specification}
+                    </div>
+                  )}
+
+                  {/* قیمت */}
+                  <div className="my-2 flex items-baseline justify-between">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400 font-mono tracking-tight">
+                        {toPersian(formatNumber(item.price))}
+                      </span>
+                      <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                        تومان
+                      </span>
+                    </div>
+
+                    <span className={`text-xs font-black font-mono inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg ${
+                      isPositive ? 'text-emerald-500 bg-emerald-500/10' : isNegative ? 'text-rose-500 bg-rose-500/10' : 'text-slate-400'
+                    }`}>
+                      {isPositive ? <TrendingUp size={12} /> : isNegative ? <TrendingDown size={12} /> : <Minus size={12} />}
+                      {toPersian(item.changePercent)}%
                     </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+
+                {/* فوتر */}
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-[10px] text-[var(--text-muted)]">
+                  <span>تحویل کارخانه / بورس</span>
+                  <span className="text-emerald-500 font-bold">معاملات روز</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="market-table-container">
+          <table className="market-table">
+            <thead>
+              <tr>
+                <th>نام کالا و محصول</th>
+                <th>کارخانه / تولیدکننده</th>
+                <th>مشخصات فنی و شرایط تحویل</th>
+                <th>قیمت روز (تومان)</th>
+                <th>واحد سنجش</th>
+                <th>تغییر روزانه</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredItems.map((item) => {
+                const isPositive = item.changePercent > 0;
+                const isNegative = item.changePercent < 0;
+
+                return (
+                  <tr key={item.key}>
+                    <td>
+                      <span className="font-bold text-[var(--text-primary)]">{item.name}</span>
+                    </td>
+                    <td className="text-xs text-[var(--text-secondary)]">{item.factory}</td>
+                    <td className="text-xs text-[var(--text-muted)]">{item.specification || '—'}</td>
+                    <td>
+                      <span className="font-black text-sky-600 dark:text-sky-400 font-mono text-base">
+                        {toPersian(formatNumber(item.price))}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="text-xs bg-[var(--bg-secondary)] px-2 py-0.5 rounded text-[var(--text-secondary)]">
+                        {item.unit}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`text-xs font-bold font-mono inline-flex items-center gap-0.5 ${
+                        isPositive ? 'text-emerald-500' : isNegative ? 'text-rose-500' : 'text-slate-400'
+                      }`}>
+                        {isPositive ? '+' : ''}{toPersian(item.changePercent)}%
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

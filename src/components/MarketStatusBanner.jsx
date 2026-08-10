@@ -7,15 +7,10 @@ import {
   VolumeX, 
   ShieldCheck, 
   Bell, 
-  Share2, 
   Copy, 
   Check, 
-  Layers, 
   Clock, 
-  AlertCircle,
-  TrendingUp,
-  Sparkles,
-  Info
+  Share2
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { formatPrice, toPersian } from '../utils';
@@ -55,10 +50,10 @@ export default function MarketStatusBanner({
     const closeMin = 19 * 60; // 19:00
 
     if (day === 5) {
-      return { status: 'closed', label: 'جمعه - بازار فیزیکی تعطیل (معاملات غیررسمی)', color: '#f59e0b' };
+      return { status: 'closed', label: 'جمعه - بازار فیزیکی تعطیل', color: 'bg-amber-500 text-amber-500' };
     }
     if (currentMin >= openMin && currentMin <= closeMin) {
-      return { status: 'open', label: 'بازار فیزیکی تهران: باز و فعال', color: '#22c55e' };
+      return { status: 'open', label: 'بازار فیزیکی تهران: باز و فعال', color: 'bg-emerald-500 text-emerald-500' };
     }
     if (currentMin < openMin) {
       const remainingMins = openMin - currentMin;
@@ -66,54 +61,53 @@ export default function MarketStatusBanner({
       const m = remainingMins % 60;
       return { 
         status: 'pending', 
-        label: `بازار تهران: گشایش در ${h > 0 ? toPersian(h) + ' ساعت و ' : ''}${toPersian(m)} دقیقه دیگر`, 
-        color: '#3b82f6' 
+        label: `گشایش در ${h > 0 ? toPersian(h) + ' ساعت و ' : ''}${toPersian(m)} دقیقه`, 
+        color: 'bg-sky-500 text-sky-500' 
       };
     }
-    return { status: 'closed', label: 'بازار تهران: پایان ساعت معاملات رسمی', color: '#94a3b8' };
+    return { status: 'closed', label: 'بازار فیزیکی تهران: پایان معاملات', color: 'bg-slate-400 text-slate-400' };
   };
 
   const getGlobalMarketStatus = () => {
     const day = time.getDay();
-    // انس جهانی شنبه و یکشنبه بسته است
     if (day === 6 || day === 0) {
-      return { status: 'closed', label: 'انس جهانی: تعطیلات پایان هفته بین‌الملل', color: '#94a3b8' };
+      return { status: 'closed', label: 'انس جهانی: تعطیلات هفتگی', color: 'bg-slate-400 text-slate-400' };
     }
-    return { status: 'open', label: 'انس جهانی (نیویورک/لندن): فعال ۲۴ ساعته', color: '#22c55e' };
+    return { status: 'open', label: 'انس جهانی: فعال ۲۴ ساعته', color: 'bg-emerald-500 text-emerald-500' };
   };
 
   const getNimaMarketStatus = () => {
     const day = time.getDay();
     const hour = time.getHours();
-    if (day === 5 || day === 4) { // پنج‌شنبه و جمعه نیمه‌تعطیل/تعطیل
-      return { status: 'closed', label: 'سامانه نیما و مرکز مبادله: تعطیل', color: '#94a3b8' };
+    if (day === 5 || day === 4) {
+      return { status: 'closed', label: 'سامانه نیما: تعطیل', color: 'bg-slate-400 text-slate-400' };
     }
     if (hour >= 9 && hour < 17) {
-      return { status: 'open', label: 'مرکز مبادله و سامانه نیما: فعال', color: '#22c55e' };
+      return { status: 'open', label: 'مرکز مبادله: فعال', color: 'bg-emerald-500 text-emerald-500' };
     }
-    return { status: 'closed', label: 'مرکز مبادله: بسته', color: '#94a3b8' };
+    return { status: 'closed', label: 'مرکز مبادله: بسته', color: 'bg-slate-400 text-slate-400' };
   };
 
   const tehran = getTehranMarketStatus();
   const global = getGlobalMarketStatus();
   const nima = getNimaMarketStatus();
 
-  // کپی خلاصه نرخ‌ها برای تلگرام و واتساپ
+  // کپی خلاصه نرخ‌ها برای پیام‌رسان‌ها
   const handleCopySummary = () => {
     const emami = goldCoins.find(c => c.key === 'emami')?.price || 0;
     const gold18 = goldCoins.find(c => c.key === 'gold18')?.price || 0;
     const usd = currencies.find(c => c.key === 'USD_FREE')?.price || 0;
     const ounce = globalMetals.find(m => m.key === 'XAU_USD')?.price || 0;
 
-    const summaryText = `📢 آخرین نرخ‌های بازار طلا و ارز پلاس
+    const summaryText = `📢 آخرین مظنه بازار طلا و ارز پلاس
 🗓 ${time.toLocaleDateString('fa-IR')} - ساعت ${time.toLocaleTimeString('fa-IR')}
 
 🪙 سکه امامی: ${formatPrice(emami)} تومان
 ✨ طلای ۱۸ عیار: ${formatPrice(gold18)} تومان
-💵 دلار آزاد: ${formatPrice(usd)} تومان
+💵 دلار آزاد تهران: ${formatPrice(usd)} تومان
 🌐 انس جهانی طلا: ${formatPrice(ounce, 2)} دلار
 
-🔍 تحلیل و حباب‌سنج در سامانه طلا و ارز پلاس`;
+🔍 سامانه لحظه‌ای طلا و ارز پلاس`;
 
     navigator.clipboard.writeText(summaryText).then(() => {
       setCopied(true);
@@ -122,153 +116,70 @@ export default function MarketStatusBanner({
   };
 
   return (
-    <div style={{
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border-color)',
-      borderRadius: '0.75rem',
-      padding: '0.85rem 1.25rem',
-      marginBottom: '1.5rem',
-      boxShadow: 'var(--shadow-sm)'
-    }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '1rem'
-      }}>
+    <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3 sm:p-3.5 mb-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      
+      {/* نشانگرهای وضعیت بازارها */}
+      <div className="flex items-center flex-wrap gap-2.5 sm:gap-4 text-xs font-semibold">
         
-        {/* وضعیت بازارها */}
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
-          
-          {/* وضعیت بازار تهران */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
-            <span style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              backgroundColor: tehran.color,
-              display: 'inline-block',
-              boxShadow: tehran.status === 'open' ? `0 0 8px ${tehran.color}` : 'none'
-            }} />
-            <Building2 size={15} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{tehran.label}</span>
-          </div>
-
-          {/* وضعیت انس جهانی */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
-            <span style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              backgroundColor: global.color,
-              display: 'inline-block',
-              boxShadow: global.status === 'open' ? `0 0 8px ${global.color}` : 'none'
-            }} />
-            <Globe2 size={15} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{global.label}</span>
-          </div>
-
-          {/* وضعیت مرکز مبادله */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
-            <Landmark size={15} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ color: 'var(--text-secondary)' }}>{nima.label}</span>
-          </div>
+        {/* بازار تهران */}
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+          <span className={`w-2 h-2 rounded-full ${tehran.status === 'open' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
+          <Building2 size={13} className="text-amber-500" />
+          <span>{tehran.label}</span>
         </div>
 
-        {/* دکمه‌های کنترل و ابزارهای سریع */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          
-          {/* صدای زنده تیک */}
-          <button
-            onClick={handleToggleSound}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.4rem 0.75rem',
-              borderRadius: '0.45rem',
-              border: '1px solid var(--border-color)',
-              background: soundEnabled ? 'var(--gold-light)' : 'var(--bg-secondary)',
-              color: soundEnabled ? 'var(--gold-dark)' : 'var(--text-secondary)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-            title={soundEnabled ? 'صدای تیک قیمت‌ها فعال است' : 'فعال‌سازی صدای ملایم نوسان زنده قیمت'}
-          >
-            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            <span>{soundEnabled ? 'صدا فعال' : 'صدای تیک'}</span>
-          </button>
-
-          {/* هشدار قیمت */}
-          <button
-            onClick={onOpenAlertsModal}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.4rem 0.75rem',
-              borderRadius: '0.45rem',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-secondary)',
-              color: 'var(--text-primary)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-            title="تعریف هشدار قیمت دلخواه برای سکه، دلار، طلا یا کریپتو"
-          >
-            <Bell size={14} style={{ color: 'var(--gold-primary)' }} />
-            <span>هشدار قیمت</span>
-          </button>
-
-          {/* شفافیت و منابع رسمی */}
-          <button
-            onClick={onOpenSourcesModal}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.4rem 0.75rem',
-              borderRadius: '0.45rem',
-              border: '1px solid var(--gold-primary)',
-              background: 'var(--gold-light)',
-              color: 'var(--gold-dark)',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
-            title="مشاهده مراجع نرخ‌گذاری و استانداردهای عیار و اصالت"
-          >
-            <ShieldCheck size={14} />
-            <span>اصالت و مراجع نرخ</span>
-          </button>
-
-          {/* کپی سریع خلاصه نرخ‌ها */}
-          <button
-            onClick={handleCopySummary}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.4rem 0.75rem',
-              borderRadius: '0.45rem',
-              border: '1px solid var(--border-color)',
-              background: copied ? 'var(--success-bg)' : 'var(--bg-secondary)',
-              color: copied ? 'var(--success-text)' : 'var(--text-secondary)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-            title="کپی خلاصه قیمت‌های روز در کلیپ‌بورد جهت اشتراک در شبکه‌های اجتماعی"
-          >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copied ? 'کپی شد!' : 'کپی خلاصه'}</span>
-          </button>
-
+        {/* انس جهانی */}
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-secondary)] hidden sm:flex">
+          <span className={`w-2 h-2 rounded-full ${global.status === 'open' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
+          <Globe2 size={13} className="text-sky-500" />
+          <span>{global.label}</span>
         </div>
+
+        {/* سامانه نیما / مرکز مبادله */}
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-secondary)] hidden md:flex">
+          <Landmark size={13} className="text-slate-400" />
+          <span>{nima.label}</span>
+        </div>
+
       </div>
+
+      {/* ابزارهای سریع */}
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        
+        {/* دکمه کپی خلاصه نرخ‌ها */}
+        <button
+          onClick={handleCopySummary}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+            copied 
+              ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' 
+              : 'bg-[var(--bg-secondary)] hover:bg-amber-500/15 text-[var(--text-secondary)] hover:text-amber-500 border-transparent hover:border-amber-500/30'
+          }`}
+          title="کپی متن خلاصه قیمت‌ها برای اشتراک در تلگرام، ایتا و واتساپ"
+        >
+          {copied ? <Check size={13} /> : <Share2 size={13} />}
+          <span>{copied ? 'کپی شد!' : 'اشتراک مظنه'}</span>
+        </button>
+
+        {/* دکمه تنظیم هشدار قیمت */}
+        <button
+          onClick={onOpenAlertsModal}
+          className="px-3 py-1.5 rounded-lg bg-[var(--bg-secondary)] hover:bg-amber-500/15 text-[var(--text-secondary)] hover:text-amber-500 border border-transparent hover:border-amber-500/30 text-xs font-bold transition-all"
+        >
+          <Bell size={13} />
+          <span className="hidden sm:inline">هشدار قیمت</span>
+        </button>
+
+        {/* مراجع نرخ و اصالت */}
+        <button
+          onClick={onOpenSourcesModal}
+          className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold transition-all"
+        >
+          <ShieldCheck size={13} />
+          <span>مراجع معتبر</span>
+        </button>
+
+      </div>
+
     </div>
   );
 }

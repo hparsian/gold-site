@@ -1,0 +1,8 @@
+{
+  "name": "مرجع قیمت‌های معتبر",
+  "description": "سامانه لحظه‌ای قیمت دلار، طلا و سکه، ارزهای دیجیتال، بورس تهران TSETMC، قیمت روز خودرو، و کالاهای اساسی (آهن، سیمان، قیر، پتروشیمی)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

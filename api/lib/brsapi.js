@@ -24,21 +24,36 @@ export function isUsingDemoKey() {
   return !process.env.BRSAPI_KEY;
 }
 
+// ⚠️ آدرس درست ساب‌دامین Api. است، نه مسیر /Api/ بعد از BrsApi.ir — این دو
+// کاملاً متفاوتند و اشتباه گرفتن‌شان باعث می‌شود درخواست به هاست/مسیر غلط برود.
 export async function fetchBrsApi(path, params = {}) {
   const key = getBrsApiKey();
-  const url = new URL(`https://BrsApi.ir/Api/${path}`);
+  const url = new URL(`https://Api.BrsApi.ir/${path}`);
   url.searchParams.set('key', key);
   Object.entries(params).forEach(([k, v]) => {
     if (v !== undefined && v !== null) url.searchParams.set(k, v);
   });
 
-  const response = await fetch(url.toString(), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GoldSiteBot/1.0)' },
-    signal: AbortSignal.timeout(8000),
-  });
+  let response;
+  try {
+    response = await fetch(url.toString(), {
+      // BrsApi صراحتاً در مستنداتش می‌گوید User-Agent غیرمرورگری (مثل نام بات یا
+      // کتابخانه‌ی پیش‌فرض requests/fetch) توسط فایروال‌شان مسدود می‌شود؛ برای
+      // همین باید دقیقاً شبیه یک مرورگر واقعی باشد.
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*',
+      },
+      signal: AbortSignal.timeout(20000), // تابع تا ۳۰۰ ثانیه مهلت داره (Fluid Compute)، پس اینجا سخت‌گیرانه قطع نمی‌کنیم
+    });
+  } catch (err) {
+    // تایم‌اوت یا خطای شبکه/DNS را به‌جای پیام مبهم fetch، با جزئیات واقعی برمی‌گردانیم
+    throw new Error(`اتصال به BrsApi (${path}) ناموفق بود: ${err.name === 'TimeoutError' ? 'timeout بعد از 20 ثانیه' : err.message}`);
+  }
 
   if (!response.ok) {
-    throw new Error(`BrsApi ${path} خطا داد: HTTP ${response.status}`);
+    const bodyText = await response.text().catch(() => '');
+    throw new Error(`BrsApi ${path} خطا داد: HTTP ${response.status} — ${bodyText.slice(0, 200)}`);
   }
 
   return response.json();

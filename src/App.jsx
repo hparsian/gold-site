@@ -106,36 +106,25 @@ export default function App() {
         });
 
         // بروزرسانی ارزها
-        const liveUsdtRate = liveRates.coins?.usdtRate || 93800;
-        const liveUsdFree = liveUsdtRate > 1000 ? Math.round(liveUsdtRate - 300) : 93500;
+        // اولویت با نرخ واقعی تومانی BrsApi (tomanRates) است، نه محاسبه‌ی تخمینی.
+        // اگر BrsApi نرخ یک ارز را نداد، آن ردیف دست‌نخورده (آخرین مقدار شناخته‌شده) می‌ماند.
+        const toman = liveRates.currencies?.tomanRates || {};
+        const liveUsdFree = toman.USD_FREE || null;
+        const liveUsdtRate = liveRates.coins?.usdFreeRate || toman.USD_FREE || null;
 
         const updatedCurrencies = prev.currencies.map(curr => {
-          if (curr.key === 'USD_FREE') {
-            return { ...curr, price: liveUsdFree };
+          if (toman[curr.key] !== undefined) {
+            return { ...curr, price: toman[curr.key] };
           }
-          if (curr.key === 'USDT_TOMAN') {
+          // برابری‌های غیر ایرانی (اگر BrsApi رقم تومانی نداشت) از نرخ جهانی دلار محاسبه می‌شود
+          if (liveUsdFree && liveRates.currencies?.[curr.key]) {
+            const rate = liveRates.currencies[curr.key];
+            // برای ارزهایی که در فرمول جهانی «واحد به ازای ۱ دلار» هستند (TRY/CAD/AUD/CNY) تقسیم می‌شود
+            const isDivideType = ['TRY', 'CAD', 'AUD', 'CNY'].includes(curr.key);
+            return { ...curr, price: Math.round(isDivideType ? liveUsdFree / rate : liveUsdFree * rate) };
+          }
+          if (curr.key === 'USDT_TOMAN' && liveUsdtRate) {
             return { ...curr, price: liveUsdtRate };
-          }
-          if (curr.key === 'AED') {
-            return { ...curr, price: Math.round(liveUsdFree / 3.6725) };
-          }
-          if (curr.key === 'EUR' && liveRates.currencies?.EUR) {
-            return { ...curr, price: Math.round(liveUsdFree * liveRates.currencies.EUR) };
-          }
-          if (curr.key === 'GBP' && liveRates.currencies?.GBP) {
-            return { ...curr, price: Math.round(liveUsdFree * liveRates.currencies.GBP) };
-          }
-          if (curr.key === 'TRY' && liveRates.currencies?.TRY) {
-            return { ...curr, price: Math.round(liveUsdFree / liveRates.currencies.TRY) };
-          }
-          if (curr.key === 'CAD' && liveRates.currencies?.CAD) {
-            return { ...curr, price: Math.round(liveUsdFree / liveRates.currencies.CAD) };
-          }
-          if (curr.key === 'AUD' && liveRates.currencies?.AUD) {
-            return { ...curr, price: Math.round(liveUsdFree / liveRates.currencies.AUD) };
-          }
-          if (curr.key === 'CNY' && liveRates.currencies?.CNY) {
-            return { ...curr, price: Math.round(liveUsdFree / liveRates.currencies.CNY) };
           }
           return curr;
         });
@@ -165,12 +154,49 @@ export default function App() {
           });
         }
 
+        // بروزرسانی نمادهای بورس تهران (از BrsApi → TSETMC)
+        let updatedStockMarket = prev.stockMarket;
+        if (liveRates.stocks?.symbols?.length > 0) {
+          const updatedSymbols = prev.stockMarket.symbols.map(sym => {
+            const matched = liveRates.stocks.symbols.find(s => s.key === sym.key);
+            return matched ? { ...sym, ...matched } : sym;
+          });
+          updatedStockMarket = { ...prev.stockMarket, symbols: updatedSymbols };
+        }
+
+        // بروزرسانی کالاهای داخلی (میلگرد/سیمان/قیر/پتروشیمی از BrsApi → IME بورس کالا)
+        let updatedCommodities = prev.commodities;
+        if (liveRates.commodities?.commodities) {
+          const liveByCategory = liveRates.commodities.commodities;
+          updatedCommodities = { ...prev.commodities };
+          Object.keys(liveByCategory).forEach(category => {
+            const liveItems = liveByCategory[category] || [];
+            if (liveItems.length === 0 || !prev.commodities[category]) return;
+            updatedCommodities[category] = prev.commodities[category].map(item => {
+              const matched = liveItems.find(i => i.key === item.key);
+              return matched ? { ...item, price: matched.price, tradeDate: matched.tradeDate } : item;
+            });
+          });
+        }
+
+        // بروزرسانی قیمت خودرو (از ApiEco → SourceArena Car، در صورت فعال بودن سرویس پولی)
+        let updatedCars = prev.cars;
+        if (liveRates.cars?.cars?.length > 0) {
+          updatedCars = prev.cars.map(car => {
+            const matched = liveRates.cars.cars.find(c => c.key === car.key);
+            return matched ? { ...car, price: matched.price } : car;
+          });
+        }
+
         return {
           ...prev,
           currencies: updatedCurrencies,
           globalMetals: updatedMetals,
           cryptos: updatedCryptos,
-          goldAndCoins: updatedCoins
+          goldAndCoins: updatedCoins,
+          stockMarket: updatedStockMarket,
+          commodities: updatedCommodities,
+          cars: updatedCars
         };
       });
     } catch (e) {

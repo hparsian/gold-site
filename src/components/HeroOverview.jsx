@@ -206,7 +206,7 @@ export default function HeroOverview({
             <div
               key={card.id}
               onClick={() => onSelectAsset && onSelectAsset(card.id)}
-              className="relative overflow-hidden rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-amber-400/60 transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative overflow-hidden rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 sm:p-5 shadow-sm hover:shadow-lg hover:border-amber-400/60 transition-all duration-300 cursor-pointer group flex flex-col justify-between animate-fade-in-up hero-card-glow"
             >
               {/* خط براق طلایی بالای کارت */}
               <div className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-r ${card.accentGradient}`}></div>
@@ -307,7 +307,7 @@ export default function HeroOverview({
             <div
               key={card.id}
               onClick={() => onSelectAsset && onSelectAsset(card.id)}
-              className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3.5 sm:p-4 shadow-xs hover:border-slate-400 dark:hover:border-slate-600 transition-all cursor-pointer group flex flex-col justify-between"
+              className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3.5 sm:p-4 shadow-xs hover:shadow-md hover:border-slate-400 dark:hover:border-slate-600 transition-all duration-300 cursor-pointer group flex flex-col justify-between animate-fade-in-up hero-card-glow"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">

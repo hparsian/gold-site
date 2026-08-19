@@ -57,7 +57,8 @@ export default function App() {
   // داده‌های بازار
   const [marketData, setMarketData] = useState(INITIAL_MARKET_DATA);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [autoRefreshCountdown, setAutoRefreshCountdown] = useState(30);
+  const AUTO_REFRESH_INTERVAL = 60; // ۱ دقیقه = ۶۰ ثانیه — بروزرسانی لحظه‌ای
+  const [autoRefreshCountdown, setAutoRefreshCountdown] = useState(AUTO_REFRESH_INTERVAL);
 
   // سکه انتخاب‌شده برای حباب‌سنج
   const [bubbleCoinKey, setBubbleCoinKey] = useState('emami');
@@ -88,19 +89,37 @@ export default function App() {
       const liveRates = await getAllRates();
       
       setMarketData(prev => {
-        // بروزرسانی فلزات جهانی
+        // بروزرسانی فلزات جهانی از gold-api.com (رایگان)
         const updatedMetals = prev.globalMetals.map(metal => {
-          if (metal.symbol === 'XAU' && liveRates.metals?.XAU) {
+          const metalKey = metal.symbol === 'XAU' ? 'XAU' : metal.symbol === 'XAG' ? 'XAG' : metal.symbol === 'XPT' ? 'XPT' : metal.symbol === 'XPD' ? 'XPD' : null;
+          if (metalKey && liveRates.metals?.[metalKey]) {
             const oldPrice = metal.price;
-            const newPrice = liveRates.metals.XAU;
-            const diff = newPrice - oldPrice;
-            return { ...metal, price: newPrice, change: diff, changePercent: ((diff / oldPrice) * 100) };
+            const newPrice = liveRates.metals[metalKey];
+            if (oldPrice && oldPrice > 0) {
+              const diff = newPrice - oldPrice;
+              return { ...metal, price: newPrice, change: diff, changePercent: ((diff / oldPrice) * 100) };
+            }
+            return { ...metal, price: newPrice };
           }
-          if (metal.symbol === 'XAG' && liveRates.metals?.XAG) {
+          // بروزرسانی نفت برنت از oilpriceapi.com (رایگان)
+          if (metal.key === 'BRENT_CRUDE' && liveRates.oil?.brent) {
             const oldPrice = metal.price;
-            const newPrice = liveRates.metals.XAG;
-            const diff = newPrice - oldPrice;
-            return { ...metal, price: newPrice, change: diff, changePercent: ((diff / oldPrice) * 100) };
+            const newPrice = liveRates.oil.brent;
+            if (oldPrice && oldPrice > 0) {
+              const diff = newPrice - oldPrice;
+              return { ...metal, price: newPrice, change: diff, changePercent: ((diff / oldPrice) * 100) };
+            }
+            return { ...metal, price: newPrice };
+          }
+          // بروزرسانی مس از gold-api.com (رایگان)
+          if (metal.key === 'COPPER_USD' && liveRates.metals?.HG) {
+            const oldPrice = metal.price;
+            const newPrice = liveRates.metals.HG;
+            if (oldPrice && oldPrice > 0) {
+              const diff = newPrice - oldPrice;
+              return { ...metal, price: newPrice, change: diff, changePercent: ((diff / oldPrice) * 100) };
+            }
+            return { ...metal, price: newPrice };
           }
           return metal;
         });
@@ -203,7 +222,7 @@ export default function App() {
       // در صورت خطا داده‌های قبلی حفظ می‌شوند
     } finally {
       if (showIndicator) setIsRefreshing(false);
-      setAutoRefreshCountdown(30);
+      setAutoRefreshCountdown(AUTO_REFRESH_INTERVAL);
     }
   }, []);
 
@@ -212,13 +231,13 @@ export default function App() {
     fetchLiveData(false);
   }, [fetchLiveData]);
 
-  // تایمر معکوس برای تازه‌سازی خودکار و ایجاد نوسانات ملایم زنده
+  // تایمر معکوس برای تازه‌سازی خودکار هر ۵ دقیقه
   useEffect(() => {
     const timer = setInterval(() => {
       setAutoRefreshCountdown(prev => {
         if (prev <= 1) {
           fetchLiveData(false);
-          return 30;
+          return AUTO_REFRESH_INTERVAL;
         }
         return prev - 1;
       });

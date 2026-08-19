@@ -77,10 +77,10 @@ export default function Navigation({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex-shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 flex-shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/20 font-black'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30 font-black scale-105'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] hover:scale-102'
                 }`}
               >
                 <Icon size={15} strokeWidth={isActive ? 2.5 : 2} className={item.id === 'watchlist' && watchlistCount > 0 ? 'text-amber-400' : ''} />

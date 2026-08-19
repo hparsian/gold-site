@@ -221,19 +221,21 @@ body {
   user-select: none;
 }
 
-/* کارت‌ها و المان‌های رابط کاربری */
+/* کارت‌ها و المان‌های رابط کاربری — Glassmorphism */
 .card, .market-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 1rem;
   padding: 1.35rem;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  backdrop-filter: blur(8px);
 }
 
 .card:hover, .market-card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   border-color: var(--border-highlight);
+  transform: translateY(-2px);
 }
 
 .card-highlight {
@@ -242,20 +244,26 @@ body {
   border-top: 3px solid var(--gold-primary);
 }
 
-/* دکمه‌ها */
+/* دکمه‌ها — Micro-interactions */
 button {
   font-family: var(--font-family);
   cursor: pointer;
   border-radius: 0.55rem;
-  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
 }
 
 .btn-gold {
@@ -265,12 +273,27 @@ button:active {
   border: none;
   padding: 0.6rem 1.25rem;
   box-shadow: 0 2px 8px var(--gold-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
 .btn-gold:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
   box-shadow: 0 4px 14px var(--gold-glow);
+}
+
+.btn-gold:hover::before {
+  opacity: 1;
 }
 
 .btn-outline {
@@ -500,5 +523,96 @@ label {
   h2 {
     font-size: 1.15rem !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   🎨 بهبودهای بصری و UI/UX — طراحی مدرن مالی
+   ═══════════════════════════════════════════════════════════════ */
+
+/* افکت درخشش طلایی روی کارت‌های اصلی */
+.hero-card-glow {
+  position: relative;
+}
+.hero-card-glow::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(234,179,8,0.15), transparent 40%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.hero-card-glow:hover::after {
+  opacity: 1;
+}
+
+/* انیمیشن ظاهر شدن تدریجی المان‌ها */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-delay-1 { animation-delay: 0.05s; }
+.animate-delay-2 { animation-delay: 0.1s; }
+.animate-delay-3 { animation-delay: 0.15s; }
+.animate-delay-4 { animation-delay: 0.2s; }
+
+/* اسکرول نرم برای صفحات طولانی */
+html {
+  scroll-behavior: smooth;
+}
+
+/* بهبود تایپوگرافی اعداد مالی */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* افکت شیشه‌ای (Glassmorphism) برای نوارهای ابزار */
+.glass-toolbar {
+  background: rgba(var(--bg-card), 0.8);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+}
+
+/* انیمیشن نبض برای نشانگرهای زنده */
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+.pulse-live {
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+/* بهبود اسکرول‌بار برای جداول */
+.market-table-container::-webkit-scrollbar {
+  height: 5px;
+}
+.market-table-container::-webkit-scrollbar-thumb {
+  background: var(--gold-primary);
+  border-radius: 10px;
+}
+
+/* بهبود حالت تمرکز دکمه‌ها */
+button:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
+}
+
+/* حذف حالت تمرکز پیش‌فرض */
+button:focus:not(:focus-visible) {
+  outline: none;
 }
 
